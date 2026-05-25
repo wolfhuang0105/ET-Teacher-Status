@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ETalking Teacher StatusMap v1.0.0</title>
+<title>ETalking Teacher StatusMap v1.5.6</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f5f5f4; color: #1f2937; font-size: 16px; }
@@ -109,12 +109,224 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
   overflow: hidden; cursor: pointer;
   transition: transform 0.15s; flex-shrink: 0;
   background: #f5f5f4;
+  position: relative;
 }
-.cal-avatar-wrap:hover { transform: scale(1.15); z-index: 1; position: relative; }
+.cal-avatar-wrap:hover { transform: scale(1.15); z-index: 1; }
+.cal-avatar-wrap.selected {
+  box-shadow: 0 0 0 3px #16a34a !important;
+}
+.cal-avatar-wrap.dimmed {
+  opacity: 0.18;
+}
+.cal-avatar-wrap.dimmed:hover {
+  opacity: 0.5;
+}
 .cal-avatar { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cal-avatar-ph {
   display: flex; align-items: center; justify-content: center;
   font-size: 14px; font-weight: 500; color: #57534e; background: #e7e5e4;
+}
+
+/* 老師篩選 bar（日曆頁頂部） */
+.teacher-filter-bar {
+  background: white; border: 1px solid #e7e5e4; border-radius: 6px;
+  padding: 10px 12px; margin-bottom: 12px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  min-height: 52px;
+}
+.teacher-filter-bar.empty { color: #a8a29e; font-size: 13px; font-style: italic; }
+.teacher-filter-label { font-size: 13px; color: #57534e; font-weight: 500; }
+.teacher-filter-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #ecfdf5; border: 1px solid #86efac; border-radius: 16px;
+  padding: 3px 4px 3px 4px; font-size: 13px; color: #065f46;
+}
+.teacher-filter-chip .name { padding: 0 6px; }
+.teacher-filter-chip .x {
+  cursor: pointer; background: #16a34a; color: white;
+  border-radius: 50%; width: 18px; height: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; line-height: 1; flex-shrink: 0;
+}
+.teacher-filter-chip .x:hover { background: #15803d; }
+.teacher-filter-chip img, .teacher-filter-chip .mini-ph {
+  width: 22px; height: 22px; border-radius: 50%;
+  object-fit: cover; flex-shrink: 0;
+}
+.teacher-filter-clear {
+  margin-left: auto;
+  padding: 4px 10px; background: #fee2e2; color: #991b1b;
+  border: 1px solid #fca5a5; border-radius: 4px;
+  font-size: 13px; cursor: pointer;
+}
+.teacher-filter-clear:hover { background: #fecaca; }
+
+/* 影片頁 */
+.video-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px; margin-top: 14px;
+}
+.video-card {
+  background: white; border: 1px solid #e7e5e4; border-radius: 6px;
+  overflow: hidden; display: flex; flex-direction: column;
+  transition: box-shadow 0.15s;
+}
+.video-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.video-thumb {
+  position: relative; background: #1f2937; aspect-ratio: 16/9;
+  overflow: hidden; cursor: pointer;
+}
+.video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-thumb-play {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 48px; height: 48px; background: rgba(0,0,0,0.7); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: white;
+  font-size: 18px; pointer-events: none;
+}
+.video-thumb-placeholder {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  color: #a8a29e; font-size: 13px;
+}
+.video-meta { padding: 10px 12px; }
+.video-meta-row { display: flex; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+.video-meta-row .lbl { color: #78716c; min-width: 50px; }
+.video-meta-row .val { color: #1f2937; flex: 1; }
+.video-meta-row .val.teacher { color: #2563eb; cursor: pointer; }
+.video-meta-row .val.teacher:hover { text-decoration: underline; }
+.video-meta .lvl-badge {
+  display: inline-block; padding: 1px 6px; background: #fef3c7;
+  color: #78350f; border-radius: 3px; font-size: 13px;
+}
+.video-meta .date { color: #a8a29e; font-size: 13px; margin-top: 4px; }
+.video-meta .note { color: #57534e; font-size: 13px; margin-top: 6px; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.video-empty { padding: 32px; text-align: center; color: #a8a29e; font-size: 14px; }
+
+/* 推薦自訂分配區 */
+.assign-box {
+  background: white; border: 1px solid #e7e5e4; border-radius: 6px;
+  padding: 14px; margin-top: 14px;
+}
+.assign-box h3 { margin: 0 0 10px 0; font-size: 15px; }
+.assign-search {
+  width: 100%; padding: 8px 12px; border: 1px solid #d6d3d1; border-radius: 4px;
+  font-size: 14px; margin-bottom: 10px;
+}
+.assign-pool {
+  border: 1px solid #e7e5e4; border-radius: 4px; padding: 10px;
+  background: #fafaf9; margin-bottom: 14px;
+  max-height: 200px; overflow-y: auto;
+}
+.assign-pool-header {
+  font-size: 13px; color: #57534e; margin-bottom: 8px; font-weight: 500;
+}
+.assign-pool-list {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.assign-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: white; border: 1px solid #d6d3d1; border-radius: 4px;
+  padding: 4px 8px 4px 4px; cursor: pointer; font-size: 13px;
+  transition: all 0.15s;
+}
+.assign-chip:hover { background: #eff6ff; border-color: #3b82f6; }
+.assign-chip img, .assign-chip .ph {
+  width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+}
+.assign-chip .ph {
+  background: #e7e5e4; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; color: #57534e;
+}
+.assign-chip.in-zone {
+  opacity: 0.65;
+  background: #f5f5f4;
+}
+.assign-chip.in-zone:hover {
+  background: #f5f5f4; border-color: #d6d3d1;
+  opacity: 1;
+}
+
+.assign-zones {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+}
+.assign-zone {
+  border: 2px dashed #d6d3d1; border-radius: 6px;
+  padding: 10px; background: #fafaf9; min-height: 100px;
+}
+.assign-zone.primary { border-color: #fca5a5; background: #fef2f2; }
+.assign-zone.backup1 { border-color: #fcd34d; background: #fffbeb; }
+.assign-zone.backup2 { border-color: #93c5fd; background: #eff6ff; }
+.assign-zone-title {
+  font-size: 13px; font-weight: 500; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.assign-zone-title .badge {
+  padding: 1px 6px; border-radius: 3px; color: white; font-size: 13px;
+}
+.assign-zone.primary .badge { background: #dc2626; }
+.assign-zone.backup1 .badge { background: #d97706; }
+.assign-zone.backup2 .badge { background: #2563eb; }
+.assign-zone-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.assign-zone-item {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: white; border: 1px solid #d6d3d1; border-radius: 4px;
+  padding: 3px 4px 3px 4px; font-size: 13px;
+}
+.assign-zone-item img, .assign-zone-item .ph {
+  width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+}
+.assign-zone-item .ph {
+  background: #e7e5e4; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; color: #57534e;
+}
+.assign-zone-item .name { padding: 0 4px; }
+.assign-zone-item .x {
+  cursor: pointer; background: #ef4444; color: white;
+  border-radius: 50%; width: 18px; height: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; line-height: 1; flex-shrink: 0;
+}
+.assign-zone-item .x:hover { background: #dc2626; }
+.assign-zone-empty {
+  color: #a8a29e; font-size: 13px; font-style: italic; padding: 6px 0;
+}
+.assign-actions {
+  display: flex; gap: 8px; margin-top: 10px;
+  padding-top: 10px; border-top: 1px solid #e7e5e4;
+}
+.assign-btn {
+  padding: 6px 12px; border: 1px solid #d6d3d1; background: white;
+  border-radius: 4px; cursor: pointer; font-size: 13px;
+}
+.assign-btn:hover { background: #f5f5f4; }
+.assign-btn.primary {
+  background: #2563eb; color: white; border-color: #2563eb;
+}
+.assign-btn.primary:hover { background: #1d4ed8; }
+
+/* Pop menu 選擇放哪一區 */
+.assign-popup {
+  position: absolute; z-index: 100; background: white;
+  border: 1px solid #d6d3d1; border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 4px;
+  display: flex; flex-direction: column; gap: 2px; font-size: 13px;
+}
+.assign-popup-item {
+  padding: 6px 12px; cursor: pointer; border-radius: 3px;
+  display: flex; align-items: center; gap: 6px;
+}
+.assign-popup-item:hover { background: #f5f5f4; }
+.assign-popup-item .dot {
+  width: 10px; height: 10px; border-radius: 50%;
+}
+.assign-popup-item.p .dot { background: #dc2626; }
+.assign-popup-item.b1 .dot { background: #d97706; }
+.assign-popup-item.b2 .dot { background: #2563eb; }
+.assign-popup-item.remove { color: #dc2626; border-top: 1px solid #e7e5e4; margin-top: 4px; }
+
+@media (max-width: 720px) {
+  .assign-zones { grid-template-columns: 1fr; }
 }
 .cal-teacher { display: inline-block; padding: 3px 8px; background: #e0f2fe; border-radius: 3px; color: #0c4a6e; font-size: 14px; cursor: pointer; white-space: nowrap; }
 .cal-teacher:hover { background: #bae6fd; }
@@ -161,7 +373,7 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 <body>
 
 <div class="header">
-  <h1>ETalking Teacher StatusMap <span style="font-size:12px;opacity:0.7;font-weight:400;margin-left:6px;">v1.0.0</span></h1>
+  <h1>ETalking Teacher StatusMap <span style="font-size:13px;opacity:0.7;font-weight:400;margin-left:6px;">v1.5.6</span></h1>
   <span class="meta" id="meta"></span>
 </div>
 
@@ -169,6 +381,7 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
   <div class="tab active" data-tab="teachers">老師清單</div>
   <div class="tab" data-tab="calendar">日曆</div>
   <div class="tab" data-tab="recommend">推薦引擎</div>
+  <div class="tab" data-tab="videos">影片快查</div>
   <div class="tab" data-tab="feedback">學員回饋</div>
   <div class="tab" data-tab="config">設定</div>
 </div>
@@ -198,18 +411,25 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
   </div>
 
   <div class="tab-content" id="tab-calendar">
-    <div class="stats" id="calStats">日曆顯示每位老師在各（星期 × 時段區）的覆蓋。點老師名跳到老師清單。</div>
+    <div class="stats" id="calStats">日曆顯示每位老師在各（星期 × 時段區）的覆蓋。點頭像可篩選只顯示該老師（與推薦引擎同步），可複選。</div>
+    <div id="teacherFilterBar" class="teacher-filter-bar"></div>
     <div id="calendarBox"></div>
   </div>
 
   <div class="tab-content" id="tab-recommend">
     <div class="rec-form">
       <h3>推薦條件</h3>
+      <div id="recFilterNote" style="font-size:13px;color:#78716c;margin-bottom:8px;"></div>
       <div class="form-row">
         <label>學員名：</label>
         <input id="recStudentName" type="text" placeholder="例：Kiki">
-        <label>學員程度：</label>
+        <label>學員程度:</label>
         <input id="recStudentLevel" type="text" placeholder="例：Lv 3">
+      </div>
+      <div class="form-row">
+        <label>首課日：</label>
+        <input id="recFirstClassDate" type="date">
+        <span style="font-size:13px;color:#78716c;">會自動推算 8 週後日期填入模板</span>
       </div>
       <div class="form-row"><label>主要時段：</label><div id="recPrimary"></div></div>
       <div class="form-row"><label>備用時段 1：</label><div id="recBackup1"></div></div>
@@ -224,7 +444,19 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
       <div class="form-row"><button class="btn-primary" onclick="runRecommend()">產生推薦</button></div>
     </div>
     <div id="recResults"></div>
+    <div id="recCalendar"></div>
+    <div id="recAssignBox"></div>
     <div id="templateBox"></div>
+  </div>
+
+  <div class="tab-content" id="tab-videos">
+    <div class="toolbar">
+      <input type="text" id="videoSearch" class="search-input" placeholder="搜尋學員名/筆記">
+    </div>
+    <div class="filter-bar"><span class="filter-label">老師：</span><div id="videoTeacherFilter" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>
+    <div class="filter-bar"><span class="filter-label">學員等級：</span><div id="videoLevelFilter" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>
+    <div class="stats" id="videoTabStats"></div>
+    <div class="video-grid" id="videoGrid"></div>
   </div>
 
   <div class="tab-content" id="tab-feedback">
@@ -256,7 +488,7 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 
 <script>
 // ===== App Meta =====
-var APP_VERSION = '1.0.0';
+var APP_VERSION = '1.5.6';
 console.log('%c ETalking Teacher StatusMap v' + APP_VERSION + ' ', 'background:#2563eb;color:white;padding:4px 8px;border-radius:3px;font-weight:bold;');
 
 // ===== State =====
@@ -265,6 +497,23 @@ var DATA = { teachers: { list: [], tagOrder: [], lastUpload: null }, videos: [],
 var activeFilter = 'all';
 var videoFilter = 'all'; // all / hasVideo / noVideo
 var searchQuery = '';
+
+// 老師篩選（日曆 ↔ 推薦引擎共用）
+var SELECTED_TEACHERS = new Set();
+
+// 推薦自訂分配：{ primary, backup1, backup2, extra } （extra = 優質老師2）
+var REC_ASSIGN = { primary: [], backup1: [], backup2: [], extra: [] };
+var REC_LAST = null; // 最後一次 runRecommend 的結果（top6, primary, backup1, backup2, primaryE...）
+var REC_POOL_SEARCH = '';
+// 模板使用者編輯版本（null = 用系統版本；非 null = 使用者自訂）
+var REC_TEMPLATE_USER_EDITED = null;
+
+// 影片頁篩選狀態
+var VIDEO_PAGE = {
+  teacherFilter: 'all',  // 'all' or teacher name
+  levelFilter: 'all',    // 'all' or level string
+  search: '',
+};
 
 var TAG_DEFS = {
   overall: { label: '整體推薦',     color: '#0284c7', bg: '#e0f2fe', weight: 30 },
@@ -340,7 +589,8 @@ function loadData() {
     DATA = {
       teachers: json.teachers || { list: [], tagOrder: [], lastUpload: null },
       videos: json.videos || [],
-      feedback: json.feedback || []
+      feedback: json.feedback || [],
+      meta: json.meta || {}
     };
     buildAll();
   }).catch(function(err) {
@@ -365,12 +615,28 @@ function setupTabs() {
 
 function buildAll() {
   var metaEl = document.getElementById('meta');
-  if (DATA.teachers.lastUpload) {
-    metaEl.textContent = '上次更新：' + new Date(DATA.teachers.lastUpload).toLocaleString('zh-TW');
+  var meta = DATA.meta || {};
+  var parts = [];
+  if (meta.crawledAt) {
+    var dt = new Date(meta.crawledAt);
+    if (!isNaN(dt.getTime())) {
+      // zh-TW 半形 + sv-SE 時間格式
+      var fmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      parts.push('🤖 爬取於 ' + fmt.format(dt));
+    }
   }
+  if (meta.crawlTeacherCount) parts.push(meta.crawlTeacherCount + ' 位老師');
+  if (meta.crawlTimeslotCount) parts.push(meta.crawlTimeslotCount + ' 時段');
+  if (DATA.teachers.lastUpload) {
+    var ul = new Date(DATA.teachers.lastUpload);
+    var fmt2 = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    parts.push('☁ 上傳於 ' + fmt2.format(ul));
+  }
+  metaEl.innerHTML = parts.join(' · ');
   buildTeachersTab();
   buildCalendarTab();
   buildRecommendTab();
+  buildVideoTab();
   buildFeedbackTab();
   buildConfigTab();
 }
@@ -805,6 +1071,8 @@ function closeModal() { document.getElementById('modalOverlay').classList.remove
 
 // ===== Calendar =====
 function buildCalendarTab() {
+  buildTeacherFilterBar();
+  updateRecommendFilterNote();
   var box = document.getElementById('calendarBox'); box.innerHTML = '';
   var table = document.createElement('table'); table.className = 'cal-table cal-table-uniform';
 
@@ -944,11 +1212,12 @@ function buildCalendarTab() {
   box.appendChild(table);
 }
 
-// 日曆格子內單個老師：小頭像，hover 顯示名，點開 modal
+// 日曆格子內單個老師：小頭像，點 toggle 篩選（非開 modal）
 function buildCalAvatar(t) {
   var wrap = document.createElement('div');
   wrap.className = 'cal-avatar-wrap';
-  wrap.title = t.name + (t.tag ? '  [' + TAG_DEFS[t.tag].label + ']' : '');
+  wrap.title = t.name + (t.tag ? '  [' + TAG_DEFS[t.tag].label + ']' : '') + '\n點擊：toggle 篩選\nShift+點擊：開老師詳情';
+  wrap.dataset.name = t.name;
 
   if (t.photoData) {
     var img = document.createElement('img');
@@ -975,8 +1244,102 @@ function buildCalAvatar(t) {
     wrap.style.boxShadow = '0 0 0 1px #d6d3d1';
   }
 
-  wrap.onclick = function() { openModal(t); };
+  // 選中狀態套用
+  if (SELECTED_TEACHERS.has(t.name)) {
+    wrap.classList.add('selected');
+  } else if (SELECTED_TEACHERS.size > 0) {
+    wrap.classList.add('dimmed');
+  }
+
+  wrap.onclick = function(ev) {
+    if (ev.shiftKey) {
+      openModal(t);
+      return;
+    }
+    toggleTeacherFilter(t.name);
+  };
   return wrap;
+}
+
+// Toggle 老師到篩選清單
+function toggleTeacherFilter(name) {
+  if (SELECTED_TEACHERS.has(name)) {
+    SELECTED_TEACHERS.delete(name);
+  } else {
+    SELECTED_TEACHERS.add(name);
+  }
+  refreshTeacherFilter();
+}
+
+function clearTeacherFilter() {
+  SELECTED_TEACHERS.clear();
+  refreshTeacherFilter();
+}
+
+// 重繪：篩選 bar + 日曆 + 推薦引擎條件提示
+function refreshTeacherFilter() {
+  buildTeacherFilterBar();
+  buildCalendarTab();
+  updateRecommendFilterNote();
+}
+
+function buildTeacherFilterBar() {
+  var bar = document.getElementById('teacherFilterBar');
+  if (!bar) return;
+  bar.innerHTML = '';
+
+  if (SELECTED_TEACHERS.size === 0) {
+    bar.classList.add('empty');
+    bar.textContent = '點老師頭像可加入篩選（推薦引擎也會同步只考慮這些老師）';
+    return;
+  }
+  bar.classList.remove('empty');
+
+  var label = document.createElement('span');
+  label.className = 'teacher-filter-label';
+  label.textContent = '已選 ' + SELECTED_TEACHERS.size + ' 位：';
+  bar.appendChild(label);
+
+  // 依 DATA.teachers.list 順序生 chip
+  DATA.teachers.list.forEach(function(t) {
+    if (!SELECTED_TEACHERS.has(t.name)) return;
+    var chip = document.createElement('span');
+    chip.className = 'teacher-filter-chip';
+
+    if (t.photoData) {
+      var img = document.createElement('img'); img.src = t.photoData; chip.appendChild(img);
+    } else if (t.photoKey) {
+      var img2 = document.createElement('img'); img2.src = buildPhotoUrl(t.photoKey); chip.appendChild(img2);
+    } else {
+      var ph = document.createElement('span'); ph.className = 'mini-ph cal-avatar-ph';
+      ph.textContent = (t.name || '?').charAt(0).toUpperCase(); chip.appendChild(ph);
+    }
+
+    var nm = document.createElement('span'); nm.className = 'name'; nm.textContent = t.name;
+    chip.appendChild(nm);
+
+    var x = document.createElement('span'); x.className = 'x'; x.textContent = '×';
+    x.onclick = function() { toggleTeacherFilter(t.name); };
+    chip.appendChild(x);
+
+    bar.appendChild(chip);
+  });
+
+  var clear = document.createElement('button');
+  clear.className = 'teacher-filter-clear';
+  clear.textContent = '清除全部';
+  clear.onclick = clearTeacherFilter;
+  bar.appendChild(clear);
+}
+
+function updateRecommendFilterNote() {
+  var el = document.getElementById('recFilterNote');
+  if (!el) return;
+  if (SELECTED_TEACHERS.size === 0) {
+    el.innerHTML = '<span style="color:#a8a29e;">未套用老師篩選（推薦會考慮所有老師）。在日曆頁點頭像可加入篩選。</span>';
+  } else {
+    el.innerHTML = '<span style="color:#065f46;background:#ecfdf5;border:1px solid #86efac;padding:3px 8px;border-radius:4px;">🎯 已套用篩選：僅從 ' + SELECTED_TEACHERS.size + ' 位選定的老師中推薦</span>';
+  }
 }
 
 function buildFallbackAvatar(t) {
@@ -1041,6 +1404,8 @@ function teacherCanCover(t, wd, hour) {
   return (t.slots || []).indexOf(slot) >= 0;
 }
 function runRecommend() {
+  // 產生新推薦 = 重置使用者自訂模板（避免新舊資料混用）
+  REC_TEMPLATE_USER_EDITED = null;
   var primary = getSlotSelectorValue('recPrimary');
   var backup1 = getSlotSelectorValue('recBackup1');
   var backup2 = getSlotSelectorValue('recBackup2');
@@ -1056,7 +1421,12 @@ function runRecommend() {
   var primaryE = expand(primary), backup1E = expand(backup1), backup2E = expand(backup2);
   var studentLevel = document.getElementById('recStudentLevel').value.trim();
 
-  var scored = DATA.teachers.list.map(function(t) {
+  // 篩選來源：若有選定老師則只考慮這些，否則全部
+  var teacherPool = SELECTED_TEACHERS.size > 0
+    ? DATA.teachers.list.filter(function(t) { return SELECTED_TEACHERS.has(t.name); })
+    : DATA.teachers.list;
+
+  var scored = teacherPool.map(function(t) {
     var score = 0; var reasons = [];
     var pCover = primaryE.hours.some(function(h) { return teacherCanCover(t, primaryE.wd, h); });
     if (pCover) { score += 100; reasons.push('主要+100'); }
@@ -1108,35 +1478,778 @@ function runRecommend() {
     grid.appendChild(c);
   });
   box.appendChild(grid);
+
+  // 儲存最後一次推薦結果，給分配區 & 重新渲染用
+  REC_LAST = {
+    top6: top6,
+    primary: primary, backup1: backup1, backup2: backup2,
+    primaryE: primaryE, backup1E: backup1E, backup2E: backup2E,
+    scored: scored, // 完整分數（給找其他 cover 用）
+  };
+
+  // 自動填入分配：每位老師選「最匹配的一區」
+  // 邏輯：對每位老師，分別算他在 主/備1/備2 三段「實際可上的小時數」，挑最多的進該區
+  // 三段並列時用 round-robin 分散；每區最多 2 位（超出進 extra）
+  REC_ASSIGN = { primary: [], backup1: [], backup2: [], extra: [] };
+  function countHoursInExp(t, expSlot) {
+    return expSlot.hours.reduce(function(acc, h) {
+      return acc + (teacherCanCover(t, expSlot.wd, h) ? 1 : 0);
+    }, 0);
+  }
+  var rrIndex = 0;
+  var rrZones = ['primary', 'backup1', 'backup2'];
+  top6.forEach(function(s) {
+    if (s.t.name === BEST_TEACHER_FIXED) return;
+    var cP = countHoursInExp(s.t, primaryE);
+    var cB1 = countHoursInExp(s.t, backup1E);
+    var cB2 = countHoursInExp(s.t, backup2E);
+    var maxC = Math.max(cP, cB1, cB2);
+    if (maxC === 0) { REC_ASSIGN.extra.push(s.t.name); return; }
+    var candidates = [];
+    if (cP === maxC) candidates.push('primary');
+    if (cB1 === maxC) candidates.push('backup1');
+    if (cB2 === maxC) candidates.push('backup2');
+    var chosen;
+    if (candidates.length === 1) chosen = candidates[0];
+    else {
+      for (var i = 0; i < rrZones.length; i++) {
+        var idx = (rrIndex + i) % rrZones.length;
+        if (candidates.indexOf(rrZones[idx]) >= 0) {
+          chosen = rrZones[idx]; rrIndex = (idx + 1) % rrZones.length; break;
+        }
+      }
+    }
+    // 限制每區 2 位，超出進 extra
+    if (REC_ASSIGN[chosen].length >= 2) {
+      REC_ASSIGN.extra.push(s.t.name);
+    } else {
+      REC_ASSIGN[chosen].push(s.t.name);
+    }
+  });
+
+  buildRecCalendar(top6, primaryE, backup1E, backup2E);
+  buildAssignBox();
   buildTemplate(top6, primary, backup1, backup2);
+}
+
+// 推薦結果日曆：跟「日曆」分頁同論點，但只顯示 top6 老師
+// 並且格子內每位老師的「能 cover 主要/備1/備2 的時段」會被標記
+// 推薦自訂分配：老師池 + 3 個時段區
+function buildAssignBox() {
+  var box = document.getElementById('recAssignBox');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!REC_LAST) return;
+
+  // 學員名 / 首課日輸入框 → 即時刷新模板
+  ['recStudentName', 'recFirstClassDate', 'recStudentLevel'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el && !el._tplBound) {
+      el.addEventListener('input', function() {
+        if (REC_LAST) {
+          buildTemplate(REC_LAST.top6, REC_LAST.primary, REC_LAST.backup1, REC_LAST.backup2);
+        }
+      });
+      el._tplBound = true;
+    }
+  });
+
+  var wrap = document.createElement('div');
+  wrap.className = 'assign-box';
+
+  var title = document.createElement('h3');
+  title.textContent = '🎯 自訂分配（拖點老師至各時段區，會即時同步到下方文字模板）';
+  wrap.appendChild(title);
+
+  // 搜尋
+  var search = document.createElement('input');
+  search.type = 'text';
+  search.className = 'assign-search';
+  search.placeholder = '搜尋老師名（即時過濾老師池）';
+  search.value = REC_POOL_SEARCH;
+  search.addEventListener('input', function() {
+    REC_POOL_SEARCH = search.value.trim().toLowerCase();
+    renderAssignPool();
+  });
+  wrap.appendChild(search);
+
+  // 老師池
+  var pool = document.createElement('div');
+  pool.className = 'assign-pool';
+  pool.id = 'assignPool';
+  wrap.appendChild(pool);
+
+  // 4 區（主要 / 備用1 / 備用2 / 優質老師2）
+  var zones = document.createElement('div');
+  zones.className = 'assign-zones';
+  zones.appendChild(buildAssignZone('primary', '主要時段', '主', REC_LAST.primary));
+  zones.appendChild(buildAssignZone('backup1', '備用時段 1', '備1', REC_LAST.backup1));
+  zones.appendChild(buildAssignZone('backup2', '備用時段 2', '備2', REC_LAST.backup2));
+  zones.appendChild(buildAssignZone('extra', '優質老師 2（自由補充）', '額', null));
+  wrap.appendChild(zones);
+
+  // 操作按鈕
+  var actions = document.createElement('div');
+  actions.className = 'assign-actions';
+  var resetBtn = document.createElement('button');
+  resetBtn.className = 'assign-btn';
+  resetBtn.textContent = '重置（依推薦自動填入）';
+  resetBtn.onclick = resetAssignToAuto;
+  actions.appendChild(resetBtn);
+
+  var clearBtn = document.createElement('button');
+  clearBtn.className = 'assign-btn';
+  clearBtn.textContent = '清空全部';
+  clearBtn.onclick = clearAllAssign;
+  actions.appendChild(clearBtn);
+
+  wrap.appendChild(actions);
+
+  box.appendChild(wrap);
+  // 等 zone elements 都進 DOM 後才能 getElementById 渲染內容
+  renderAssignZoneList('primary');
+  renderAssignZoneList('backup1');
+  renderAssignZoneList('backup2');
+  renderAssignZoneList('extra');
+  renderAssignPool();
+}
+
+function buildAssignZone(key, label, badgeText, slotInfo) {
+  var z = document.createElement('div');
+  z.className = 'assign-zone ' + key;
+
+  var t = document.createElement('div'); t.className = 'assign-zone-title';
+  var badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = badgeText;
+  t.appendChild(badge);
+  var lbl = document.createElement('span');
+  lbl.textContent = label + (slotInfo ? '（星期' + slotInfo.wd + ' ' + (slotInfo.hour < 10 ? '0' : '') + slotInfo.hour + ':00）' : '');
+  t.appendChild(lbl);
+  z.appendChild(t);
+
+  var list = document.createElement('div'); list.className = 'assign-zone-list';
+  list.id = 'assignZone_' + key;
+  z.appendChild(list);
+  // 注意：不在這裡 render，因為 z 還沒 appendChild 到 document。
+  // 外部 buildAssignBox 在所有 zone append 到 document 後統一呼叫 renderAssignZoneList。
+  return z;
+}
+
+function renderAssignZoneList(key) {
+  var list = document.getElementById('assignZone_' + key);
+  if (!list) return;
+  list.innerHTML = '';
+  var names = REC_ASSIGN[key];
+  if (!names.length) {
+    var e = document.createElement('div'); e.className = 'assign-zone-empty';
+    e.textContent = '(空 - 點上方老師加入)';
+    list.appendChild(e);
+    return;
+  }
+  names.forEach(function(name) {
+    var t = DATA.teachers.list.find(function(x) { return x.name === name; });
+    if (!t) return;
+    var item = document.createElement('div'); item.className = 'assign-zone-item';
+    if (t.photoData) {
+      var img = document.createElement('img'); img.src = t.photoData; item.appendChild(img);
+    } else if (t.photoKey) {
+      var img2 = document.createElement('img'); img2.src = buildPhotoUrl(t.photoKey); item.appendChild(img2);
+    } else {
+      var ph = document.createElement('span'); ph.className = 'ph';
+      ph.textContent = (name || '?').charAt(0).toUpperCase(); item.appendChild(ph);
+    }
+    var nm = document.createElement('span'); nm.className = 'name'; nm.textContent = name;
+    item.appendChild(nm);
+    var x = document.createElement('span'); x.className = 'x'; x.textContent = '×';
+    x.onclick = function() {
+      REC_ASSIGN[key] = REC_ASSIGN[key].filter(function(n) { return n !== name; });
+      syncAssignChanges();
+    };
+    item.appendChild(x);
+    list.appendChild(item);
+  });
+}
+
+function renderAssignPool() {
+  var pool = document.getElementById('assignPool');
+  if (!pool) return;
+  pool.innerHTML = '';
+
+  var header = document.createElement('div'); header.className = 'assign-pool-header';
+  pool.appendChild(header);
+
+  // 計算每個老師目前在哪一區
+  var nameToZone = {};
+  ['primary', 'backup1', 'backup2', 'extra'].forEach(function(z) {
+    REC_ASSIGN[z].forEach(function(n) { nameToZone[n] = z; });
+  });
+
+  // 池內容：DATA.teachers.list 全部
+  var teachers = DATA.teachers.list.slice();
+
+  if (REC_POOL_SEARCH) {
+    teachers = teachers.filter(function(t) {
+      return t.name.toLowerCase().indexOf(REC_POOL_SEARCH) >= 0;
+    });
+  }
+
+  var assignedCount = Object.keys(nameToZone).length;
+  header.textContent = '老師池（' + teachers.length + ' 位'
+    + (assignedCount > 0 ? '・已分配 ' + assignedCount + ' 位' : '')
+    + (SELECTED_TEACHERS.size > 0 ? '・🎯 已選 ' + SELECTED_TEACHERS.size + ' 位優先' : '')
+    + '） · 依 tag 分區，點老師選擇加入哪一區';
+
+  if (teachers.length === 0) {
+    var e = document.createElement('div');
+    e.style.cssText = 'color:#a8a29e;font-size:13px;font-style:italic;';
+    e.textContent = '無符合搜尋的老師';
+    pool.appendChild(e);
+    return;
+  }
+
+  // 依 tag 分 5 組（跟日曆同論點）
+  var TAG_GROUPS = [
+    { key: 'overall',  label: '整體推薦',     color: '#0284c7', bg: '#e0f2fe' },
+    { key: 'if_good',  label: '若程度好可推',  color: '#059669', bg: '#d1fae5' },
+    { key: 'none',     label: '平凡',         color: '#57534e', bg: '#f5f5f4' },
+    { key: 'no_half',  label: '首半年不推薦',  color: '#b91c1c', bg: '#fee2e2' },
+    { key: 'never',    label: '無論如何不推薦', color: '#1f2937', bg: '#e5e7eb' }
+  ];
+
+  TAG_GROUPS.forEach(function(grp) {
+    var members = teachers.filter(function(t) {
+      var k = t.tag || 'none';
+      return k === grp.key;
+    });
+    if (!members.length) return;
+
+    // 排序：未分配優先、已分配在後；再依 SELECTED_TEACHERS 在前；再依名字
+    members.sort(function(a, b) {
+      var ia = nameToZone[a.name] ? 1 : 0;
+      var ib = nameToZone[b.name] ? 1 : 0;
+      if (ia !== ib) return ia - ib;
+      var sa = SELECTED_TEACHERS.has(a.name) ? 0 : 1;
+      var sb = SELECTED_TEACHERS.has(b.name) ? 0 : 1;
+      if (sa !== sb) return sa - sb;
+      return a.name.localeCompare(b.name);
+    });
+
+    // 該組標題
+    var groupHead = document.createElement('div');
+    groupHead.style.cssText = 'display:flex;align-items:center;gap:6px;margin:8px 0 4px;padding:3px 8px;border-radius:3px;background:' + grp.bg + ';color:' + grp.color + ';font-size:13px;font-weight:500;';
+    var dot = document.createElement('span');
+    dot.style.cssText = 'width:8px;height:8px;border-radius:50%;background:' + grp.color + ';';
+    groupHead.appendChild(dot);
+    var lbl = document.createElement('span'); lbl.textContent = grp.label + '（' + members.length + ' 位）';
+    groupHead.appendChild(lbl);
+    pool.appendChild(groupHead);
+
+    var groupList = document.createElement('div'); groupList.className = 'assign-pool-list';
+    pool.appendChild(groupList);
+
+    members.forEach(function(t) {
+      var chip = document.createElement('div'); chip.className = 'assign-chip';
+      var inZone = nameToZone[t.name];
+      if (inZone) chip.classList.add('in-zone');
+      chip.title = t.name + (inZone ? '\n已在 ' + zoneLabel(inZone) + ' 區，點老師可移動' : '\n點擊選擇加入哪一區');
+
+      if (t.photoData) {
+        var img = document.createElement('img'); img.src = t.photoData; chip.appendChild(img);
+      } else if (t.photoKey) {
+        var img2 = document.createElement('img'); img2.src = buildPhotoUrl(t.photoKey); chip.appendChild(img2);
+      } else {
+        var ph = document.createElement('span'); ph.className = 'ph';
+        ph.textContent = (t.name || '?').charAt(0).toUpperCase(); chip.appendChild(ph);
+      }
+      var nm = document.createElement('span'); nm.textContent = t.name;
+      chip.appendChild(nm);
+
+      // 已分配 → 標籤顯示在哪區
+      if (inZone) {
+        var zb = document.createElement('span');
+        zb.textContent = zoneBadge(inZone);
+        zb.style.cssText = 'background:' + zoneColor(inZone) + ';color:white;font-size:13px;padding:1px 5px;border-radius:3px;margin-left:2px;';
+        chip.appendChild(zb);
+      }
+
+      chip.onclick = function(ev) { showAssignPopup(ev, t.name, inZone); };
+      groupList.appendChild(chip);
+    });
+  });
+}
+
+function zoneLabel(z) {
+  return { primary: '主要時段', backup1: '備用1', backup2: '備用2', extra: '優質老師2' }[z] || z;
+}
+function zoneBadge(z) {
+  return { primary: '主', backup1: '備1', backup2: '備2', extra: '額' }[z] || z;
+}
+function zoneColor(z) {
+  return { primary: '#dc2626', backup1: '#d97706', backup2: '#2563eb', extra: '#7c3aed' }[z] || '#78716c';
+}
+
+// 階梯限制：判斷「從某區移到目標區」是否允許
+// 規則：
+//   階梯：主力(0) ← 備1(1) ← 備2(2)
+//     - 階梯下行禁止：主→備1 ❌、主→備2 ❌、備1→備2 ❌
+//     - 階梯上行允許：備1→主 ✅、備2→主 ✅、備2→備1 ✅
+//   extra（特別推薦）跟所有區雙向 ✅
+//   未分配 → 任何區 ✅
+function canMoveZone(fromZone, toZone) {
+  if (fromZone === toZone) return true; // 同區內視為 toggle
+  if (!fromZone) return true; // 未分配可以進任何區
+  // extra 跟所有區雙向
+  if (fromZone === 'extra' || toZone === 'extra') return true;
+  // 主/備1/備2 階梯：只能往上
+  var stair = { primary: 0, backup1: 1, backup2: 2 };
+  var f = stair[fromZone];
+  var t = stair[toZone];
+  if (f !== undefined && t !== undefined) {
+    return t <= f; // 只允許往上層走（小→大 即階梯下行 禁止）
+  }
+  return true;
+}
+
+function moveBlockedReason(fromZone, toZone) {
+  if (fromZone === 'primary' && toZone === 'backup1') return '主力老師不能再選為備用1';
+  if (fromZone === 'primary' && toZone === 'backup2') return '主力老師不能再選為備用2';
+  if (fromZone === 'backup1' && toZone === 'backup2') return '備用1老師不能再選為備用2';
+  return '不允許的移動';
+}
+
+// 跳 popup 選放哪一區
+function showAssignPopup(ev, name, currentZone) {
+  // 清除既有
+  var existing = document.getElementById('assignPopup');
+  if (existing) existing.remove();
+
+  var rect = ev.currentTarget.getBoundingClientRect();
+  var popup = document.createElement('div');
+  popup.id = 'assignPopup';
+  popup.className = 'assign-popup';
+  popup.style.top = (window.scrollY + rect.bottom + 4) + 'px';
+  popup.style.left = (rect.left) + 'px';
+
+  function makeItem(zoneKey, cls, text) {
+    var i = document.createElement('div');
+    i.className = 'assign-popup-item ' + cls;
+    var d = document.createElement('span'); d.className = 'dot'; i.appendChild(d);
+    var s = document.createElement('span');
+    var isCurrent = currentZone === zoneKey;
+    var blocked = !isCurrent && !canMoveZone(currentZone, zoneKey);
+    s.textContent = text + (isCurrent ? '（目前所在）' : (blocked ? '（' + moveBlockedReason(currentZone, zoneKey) + '）' : ''));
+    i.appendChild(s);
+    if (blocked) {
+      i.style.opacity = '0.4';
+      i.style.cursor = 'not-allowed';
+      i.title = moveBlockedReason(currentZone, zoneKey);
+    } else {
+      i.onclick = function() {
+        moveToZone(name, zoneKey);
+        popup.remove();
+      };
+    }
+    return i;
+  }
+  popup.appendChild(makeItem('primary', 'p', '→ 主要時段'));
+  popup.appendChild(makeItem('backup1', 'b1', '→ 備用 1'));
+  popup.appendChild(makeItem('backup2', 'b2', '→ 備用 2'));
+  popup.appendChild(makeItem('extra', 'ex', '→ 優質老師 2'));
+
+  if (currentZone) {
+    var rm = document.createElement('div');
+    rm.className = 'assign-popup-item remove';
+    rm.textContent = '× 從區內移除';
+    rm.onclick = function() {
+      REC_ASSIGN[currentZone] = REC_ASSIGN[currentZone].filter(function(n) { return n !== name; });
+      syncAssignChanges();
+      popup.remove();
+    };
+    popup.appendChild(rm);
+  }
+
+  document.body.appendChild(popup);
+  // 點外面關
+  setTimeout(function() {
+    var closeFn = function(e) {
+      if (!popup.contains(e.target)) {
+        popup.remove();
+        document.removeEventListener('click', closeFn, true);
+      }
+    };
+    document.addEventListener('click', closeFn, true);
+  }, 0);
+}
+
+function moveToZone(name, targetZone) {
+  // 階梯限制守門
+  var current = getTeacherAssignedZone(name);
+  if (current !== targetZone && !canMoveZone(current, targetZone)) {
+    alert(moveBlockedReason(current, targetZone));
+    return;
+  }
+  // 同老師只能在一區：從所有區移除，再加到目標區
+  ['primary', 'backup1', 'backup2', 'extra'].forEach(function(z) {
+    REC_ASSIGN[z] = REC_ASSIGN[z].filter(function(n) { return n !== name; });
+  });
+  REC_ASSIGN[targetZone].push(name);
+  syncAssignChanges();
+}
+
+function syncAssignChanges() {
+  // 重繪 4 區 + pool + calendar + template
+  renderAssignZoneList('primary');
+  renderAssignZoneList('backup1');
+  renderAssignZoneList('backup2');
+  renderAssignZoneList('extra');
+  renderAssignPool();
+  if (REC_LAST) {
+    buildRecCalendar(REC_LAST.top6, REC_LAST.primaryE, REC_LAST.backup1E, REC_LAST.backup2E);
+    buildTemplate(REC_LAST.top6, REC_LAST.primary, REC_LAST.backup1, REC_LAST.backup2);
+  }
+}
+
+function resetAssignToAuto() {
+  if (!REC_LAST) return;
+  REC_ASSIGN = { primary: [], backup1: [], backup2: [], extra: [] };
+  function countHoursInExp(t, expSlot) {
+    return expSlot.hours.reduce(function(acc, h) {
+      return acc + (teacherCanCover(t, expSlot.wd, h) ? 1 : 0);
+    }, 0);
+  }
+  var rrIndex = 0;
+  var rrZones = ['primary', 'backup1', 'backup2'];
+  REC_LAST.top6.forEach(function(s) {
+    if (s.t.name === BEST_TEACHER_FIXED) return;
+    var cP = countHoursInExp(s.t, REC_LAST.primaryE);
+    var cB1 = countHoursInExp(s.t, REC_LAST.backup1E);
+    var cB2 = countHoursInExp(s.t, REC_LAST.backup2E);
+    var maxC = Math.max(cP, cB1, cB2);
+    if (maxC === 0) { REC_ASSIGN.extra.push(s.t.name); return; }
+    var candidates = [];
+    if (cP === maxC) candidates.push('primary');
+    if (cB1 === maxC) candidates.push('backup1');
+    if (cB2 === maxC) candidates.push('backup2');
+    var chosen;
+    if (candidates.length === 1) chosen = candidates[0];
+    else {
+      for (var i = 0; i < rrZones.length; i++) {
+        var idx = (rrIndex + i) % rrZones.length;
+        if (candidates.indexOf(rrZones[idx]) >= 0) {
+          chosen = rrZones[idx]; rrIndex = (idx + 1) % rrZones.length; break;
+        }
+      }
+    }
+    // 限制每區 2 位，超出進 extra
+    if (REC_ASSIGN[chosen].length >= 2) {
+      REC_ASSIGN.extra.push(s.t.name);
+    } else {
+      REC_ASSIGN[chosen].push(s.t.name);
+    }
+  });
+  syncAssignChanges();
+}
+
+function clearAllAssign() {
+  REC_ASSIGN = { primary: [], backup1: [], backup2: [], extra: [] };
+  syncAssignChanges();
+}
+
+function buildRecCalendar(top6, primaryE, backup1E, backup2E) {
+  var box = document.getElementById('recCalendar');
+  box.innerHTML = '';
+
+  var title = document.createElement('h3');
+  title.textContent = '老師班表（主備時段高亮，點頭像加入該區）';
+  title.style.cssText = 'margin:18px 0 8px 0;font-size:14px;';
+  box.appendChild(title);
+
+  var note = document.createElement('div');
+  note.style.cssText = 'font-size:13px;color:#78716c;margin-bottom:10px;';
+  note.innerHTML = '<b style="color:#dc2626;">紅色</b>=主要時段格｜<b style="color:#d97706;">橘色</b>=備用1｜<b style="color:#2563eb;">藍色</b>=備用2｜各區最多 2 位｜選中放大、未選半透明';
+  box.appendChild(note);
+
+  // 主備時段對應的「單格」：(wd, slotGroupIndex)
+  // 例：主要 = 星期六 19:00 → 找 wd='六'、g.hours 含 19 的那個 SLOT_GROUPS → 熱門 18~20
+  function findCellForSlot(slot) {
+    // slot = { wd, hour }（原始未擴展）
+    for (var gi = 0; gi < SLOT_GROUPS.length; gi++) {
+      if (SLOT_GROUPS[gi].hours.indexOf(slot.hour) >= 0) {
+        var isWeekend = slot.wd === '六' || slot.wd === '日';
+        if (SLOT_GROUPS[gi].weekendOnly && !isWeekend) continue;
+        return { gi: gi, wd: slot.wd };
+      }
+    }
+    return null;
+  }
+  var primaryCell = findCellForSlot(REC_LAST.primary);
+  var backup1Cell = findCellForSlot(REC_LAST.backup1);
+  var backup2Cell = findCellForSlot(REC_LAST.backup2);
+
+  function whichZone(wd, gi) {
+    if (primaryCell && primaryCell.wd === wd && primaryCell.gi === gi) return 'primary';
+    if (backup1Cell && backup1Cell.wd === wd && backup1Cell.gi === gi) return 'backup1';
+    if (backup2Cell && backup2Cell.wd === wd && backup2Cell.gi === gi) return 'backup2';
+    return null;
+  }
+
+  var table = document.createElement('table'); table.className = 'cal-table cal-table-uniform';
+  var thead = document.createElement('thead'); var thRow = document.createElement('tr');
+  thRow.appendChild(document.createElement('th'));
+  WEEKDAYS.forEach(function(wd) {
+    var isWeekend = wd === '六' || wd === '日';
+    var th = document.createElement('th'); th.textContent = wd;
+    if (isWeekend) th.style.color = '#b91c1c';
+    thRow.appendChild(th);
+  });
+  thead.appendChild(thRow); table.appendChild(thead);
+
+  var TAG_SORT_ORDER = { overall: 1, if_good: 2, no_half: 3, never: 4 };
+  var TAG_KEYS = ['overall', 'if_good', 'none', 'no_half', 'never'];
+  var perRow = 4;
+
+  // 全部老師都顯示（不只 top6）
+  var cellData = SLOT_GROUPS.map(function(g) {
+    return WEEKDAYS.map(function(wd) {
+      var isWeekend = wd === '六' || wd === '日';
+      var validCell = !(g.weekendOnly && !isWeekend);
+      if (!validCell) return null;
+      return DATA.teachers.list.filter(function(t) {
+        if (!t.weekdays || t.weekdays.indexOf(wd) < 0) return false;
+        if (!t.slots) return false;
+        return g.slots.some(function(s) { return t.slots.indexOf(s) >= 0; });
+      }).sort(function(a, b) {
+        var oa = TAG_SORT_ORDER[a.tag] || 5;
+        var ob = TAG_SORT_ORDER[b.tag] || 5;
+        if (oa !== ob) return oa - ob;
+        return a.name.localeCompare(b.name);
+      });
+    });
+  });
+
+  // 每列每個 group 的最大列數（讓水平對齊）
+  function groupCount(teachers) {
+    var g = { overall: 0, if_good: 0, no_half: 0, never: 0, none: 0 };
+    (teachers || []).forEach(function(t) {
+      var k = (t.tag && g[t.tag] !== undefined) ? t.tag : 'none';
+      g[k]++;
+    });
+    return g;
+  }
+  var rowGroupRows = cellData.map(function(row) {
+    var maxRows = { overall: 0, if_good: 0, no_half: 0, never: 0, none: 0 };
+    row.forEach(function(cell) {
+      if (!cell) return;
+      var g = groupCount(cell);
+      TAG_KEYS.forEach(function(k) {
+        var n = Math.ceil(g[k] / perRow);
+        if (n > maxRows[k]) maxRows[k] = n;
+      });
+    });
+    return maxRows;
+  });
+  var rowHeights = rowGroupRows.map(function(maxRows) {
+    var totalRows = 0, groupCnt = 0;
+    TAG_KEYS.forEach(function(k) {
+      if (maxRows[k] > 0) { totalRows += maxRows[k]; groupCnt++; }
+    });
+    if (totalRows === 0) totalRows = 1;
+    var sepCount = Math.max(0, groupCnt - 1);
+    return totalRows * 36 + sepCount * 9 + 12;
+  });
+
+  var tbody = document.createElement('tbody');
+  SLOT_GROUPS.forEach(function(g, gi) {
+    var tr = document.createElement('tr');
+    var h = rowHeights[gi];
+    tr.style.height = h + 'px';
+
+    var gCell = document.createElement('td');
+    gCell.className = 'wd-cell'; gCell.style.whiteSpace = 'nowrap'; gCell.textContent = g.label;
+    tr.appendChild(gCell);
+
+    WEEKDAYS.forEach(function(wd, wi) {
+      var isWeekend = wd === '六' || wd === '日';
+      var td = document.createElement('td');
+      td.style.height = h + 'px';
+      if (isWeekend) td.classList.add('weekend');
+
+      var teachers = cellData[gi][wi];
+      if (teachers === null) {
+        td.textContent = '—'; td.style.color = '#d6d3d1'; td.style.textAlign = 'center';
+        tr.appendChild(td); return;
+      }
+
+      // 判斷該 cell 是主備時段格
+      var zone = whichZone(wd, gi);
+      if (zone === 'primary') {
+        td.style.background = '#fee2e2';
+        td.style.outline = '2px solid #dc2626';
+        td.style.outlineOffset = '-2px';
+      } else if (zone === 'backup1') {
+        td.style.background = '#fef3c7';
+        td.style.outline = '2px solid #d97706';
+        td.style.outlineOffset = '-2px';
+      } else if (zone === 'backup2') {
+        td.style.background = '#dbeafe';
+        td.style.outline = '2px solid #2563eb';
+        td.style.outlineOffset = '-2px';
+      }
+
+      var wrap = document.createElement('div');
+      wrap.className = 'cal-cell-wrap';
+      wrap.style.minHeight = h + 'px';
+
+      var container = document.createElement('div'); container.className = 'cal-avatars-grouped';
+
+      // 依 tag 分 5 組
+      var groups = { overall: [], if_good: [], no_half: [], never: [], none: [] };
+      teachers.forEach(function(t) {
+        var key = t.tag && groups[t.tag] ? t.tag : 'none';
+        groups[key].push(t);
+      });
+
+      var rowMaxRows = rowGroupRows[gi];
+      var visibleGroups = TAG_KEYS.filter(function(k) { return rowMaxRows[k] > 0; });
+
+      visibleGroups.forEach(function(tk, gIdx) {
+        if (gIdx > 0) {
+          var sep = document.createElement('div'); sep.className = 'cal-tag-sep';
+          container.appendChild(sep);
+        }
+        var grp = document.createElement('div');
+        grp.className = 'cal-tag-group cal-tag-' + tk;
+        grp.style.height = (rowMaxRows[tk] * 36) + 'px';
+
+        groups[tk].forEach(function(t) {
+          var av = buildCalAvatar(t);
+          av.classList.remove('selected', 'dimmed');
+
+          if (zone) {
+            // 主備時段格內：可點選加入該區
+            var assigned = getTeacherAssignedZone(t.name);
+            if (assigned === zone) {
+              // 選中：放大 + 對應色厚邊框
+              var color = zone === 'primary' ? '#dc2626' : zone === 'backup1' ? '#d97706' : '#2563eb';
+              av.style.transform = 'scale(1.3)';
+              av.style.boxShadow = '0 0 0 4px ' + color + ', 0 0 12px 2px ' + color + '66';
+              av.style.opacity = '1';
+              av.style.zIndex = '5';
+              av.style.position = 'relative';
+              av.style.margin = '4px 6px';
+            } else {
+              // 未選中：半透明（不放大，保持原大小）
+              av.style.opacity = '0.5';
+            }
+            av.title = t.name + (assigned ? '（已在 ' + zoneLabel(assigned) + '）' : '') + '\n點擊：加入「' + zoneLabel(zone) + '」';
+            av.onclick = function(ev) {
+              if (ev.shiftKey) { openModal(t); return; }
+              tryAddToZoneFromCell(t.name, zone);
+            };
+          } else {
+            // 非主備格子：原樣顯示但稍微淡（為了不搶焦點）
+            av.style.opacity = '0.75';
+            av.title = t.name + '\n（此格不在主備時段範圍內，Shift+點開詳情）';
+            av.onclick = function(ev) {
+              if (ev.shiftKey) openModal(t);
+            };
+          }
+          grp.appendChild(av);
+        });
+        container.appendChild(grp);
+      });
+
+      wrap.appendChild(container);
+      td.appendChild(wrap);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  box.appendChild(table);
+}
+
+// 取得老師目前在哪一區（primary/backup1/backup2/extra/null）
+function getTeacherAssignedZone(name) {
+  if (REC_ASSIGN.primary.indexOf(name) >= 0) return 'primary';
+  if (REC_ASSIGN.backup1.indexOf(name) >= 0) return 'backup1';
+  if (REC_ASSIGN.backup2.indexOf(name) >= 0) return 'backup2';
+  if (REC_ASSIGN.extra.indexOf(name) >= 0) return 'extra';
+  return null;
+}
+
+// 從日曆格子點老師 → 加入該區（最多 2 位；若已在該區則取消）
+function tryAddToZoneFromCell(name, zone) {
+  var current = getTeacherAssignedZone(name);
+  if (current === zone) {
+    // 已在該區 → toggle 取消
+    REC_ASSIGN[zone] = REC_ASSIGN[zone].filter(function(n) { return n !== name; });
+    syncAssignAndRecalendar();
+    return;
+  }
+  // 階梯限制：主→備、備1→備2 都禁止
+  if (current && !canMoveZone(current, zone)) {
+    alert(moveBlockedReason(current, zone) + '\n（若要重新分配，請先在下方分配卡片移除該老師）');
+    return;
+  }
+  // 從其他區移除
+  ['primary', 'backup1', 'backup2', 'extra'].forEach(function(z) {
+    REC_ASSIGN[z] = REC_ASSIGN[z].filter(function(n) { return n !== name; });
+  });
+  // 加到目標區，限 2 位
+  if (REC_ASSIGN[zone].length >= 2) {
+    alert('「' + (zone === 'primary' ? '主要' : zone === 'backup1' ? '備用1' : '備用2') + '」區已滿 (最多 2 位)，請先移除一位');
+    return;
+  }
+  REC_ASSIGN[zone].push(name);
+  syncAssignAndRecalendar();
+}
+
+// 點選/移動後 → 重繪 zones + pool + calendar + template
+function syncAssignAndRecalendar() {
+  renderAssignZoneList('primary');
+  renderAssignZoneList('backup1');
+  renderAssignZoneList('backup2');
+  renderAssignZoneList('extra');
+  renderAssignPool();
+  if (REC_LAST) {
+    buildRecCalendar(REC_LAST.top6, REC_LAST.primaryE, REC_LAST.backup1E, REC_LAST.backup2E);
+    buildTemplate(REC_LAST.top6, REC_LAST.primary, REC_LAST.backup1, REC_LAST.backup2);
+  }
 }
 
 // ===== Template =====
 var BEST_TEACHER_FIXED = 'Kerryn. G.';
 function buildTemplate(top6, primary, backup1, backup2) {
   var studentName = document.getElementById('recStudentName').value.trim() || '同學';
-  var today = new Date();
-  var end = new Date(); end.setDate(end.getDate() + 56);
+  // 首課日：使用者填了就用；沒填用今天
+  var fcdEl = document.getElementById('recFirstClassDate');
+  var firstClassDate = fcdEl && fcdEl.value ? new Date(fcdEl.value) : new Date();
+  if (isNaN(firstClassDate.getTime())) firstClassDate = new Date();
+  var end = new Date(firstClassDate); end.setDate(end.getDate() + 56);
   function fmt(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
-  var dateRange = fmt(today) + '~' + fmt(end);
+  var dateRange = fmt(firstClassDate) + '~' + fmt(end);
   function describeSlot(p) {
     var hh = (p.hour < 10 ? '0' + p.hour : p.hour) + ':00';
     return '星期' + p.wd + ' ' + hh;
   }
   var slotsDesc = [describeSlot(primary), describeSlot(backup1), describeSlot(backup2)];
 
-  var primaryRec = top6.filter(function(s) { return s.t.name !== BEST_TEACHER_FIXED; }).slice(0, 4).map(function(s) { return s.t.name; });
-
-  var coverTeacher = '';
-  for (var i = 0; i < top6.length; i++) {
-    var s = top6[i];
-    if (s.t.name === BEST_TEACHER_FIXED) continue;
-    if (primaryRec.indexOf(s.t.name) >= 0) continue;
-    if (s.coverP && (s.coverB1 || s.coverB2)) { coverTeacher = s.t.name; break; }
+  // 用 REC_ASSIGN 三區內容生成段落（取代舊的 primaryRec / coverTeacher 邏輯）
+  function zonePart(label, slotInfo, names) {
+    var slot = describeSlot(slotInfo);
+    if (!names.length) return '【' + label + '・' + slot + '】\n  (尚未指派老師)\n';
+    return '【' + label + '・' + slot + '】\n' + names.map(function(n) { return '  ' + n; }).join('\n') + '\n';
   }
-  if (!coverTeacher && top6.length > primaryRec.length) {
-    var rest = top6.filter(function(s) { return s.t.name !== BEST_TEACHER_FIXED && primaryRec.indexOf(s.t.name) < 0; });
-    if (rest.length) coverTeacher = rest[0].t.name;
+
+  var assignText =
+    zonePart('主要時段', primary, REC_ASSIGN.primary) + '\n' +
+    zonePart('備用時段 1', backup1, REC_ASSIGN.backup1) + '\n' +
+    zonePart('備用時段 2', backup2, REC_ASSIGN.backup2);
+
+  // 優質老師 2 區（extra）
+  var extraText = '';
+  if (REC_ASSIGN.extra && REC_ASSIGN.extra.length) {
+    extraText = '優質老師2\n' + REC_ASSIGN.extra.join('\n') + '\n\n';
   }
 
   var template =
@@ -1145,11 +2258,10 @@ function buildTemplate(top6, primary, backup1, backup2) {
 '2.上課一個月之後學習導師會根據上課情況推薦\n' +
 '3.八周內(' + dateRange + ')有上到16堂課(每周2堂左右) : 可再加贈 2堂選修\n\n' +
 '─── ' + studentName + '的上課 老師推薦 ───\n' +
-slotsDesc.map(function(s, i) { return (i + 1) + '.' + s; }).join('\n') + '\n\n' +
-'我這邊推薦以下主要的老師\n' + primaryRec.join('\n') + '\n\n' +
-'額外推薦\n\n優質老師1\n' + BEST_TEACHER_FIXED + ' : 雖然開課時間比較晚, 但如果有合適的時間建議上看看\n' +
-(coverTeacher ? '\n優質老師2\n' + coverTeacher + ' : 周末晚一些、平日的晚上早一些, 上課頻率品質非常穩定\n' : '') +
-'\n目前都已經有先幫' + studentName + '加入喜愛老師\n\n' +
+assignText + '\n' +
+'額外推薦\n\n優質老師1\n' + BEST_TEACHER_FIXED + ' : 雖然開課時間比較晚, 但如果有合適的時間建議上看看\n\n' +
+extraText +
+'目前都已經有先幫' + studentName + '加入喜愛老師\n\n' +
 '─── 今天還有提到的 ───\n' +
 '1.選修-Steam課程 比如"【STEAM SCIENCE】"\n' +
 'Kids Level 3-6的挑戰, 上之前可以跟客服確認教材包\n' +
@@ -1159,21 +2271,381 @@ slotsDesc.map(function(s, i) { return (i + 1) + '.' + s; }).join('\n') + '\n\n' 
 
   var box = document.getElementById('templateBox'); box.innerHTML = '';
   var wrap = document.createElement('div'); wrap.className = 'template-output';
-  var h3 = document.createElement('h3'); h3.textContent = '文字輸出模板';
-  h3.style.cssText = 'margin:0 0 8px 0;font-size: 14px;'; wrap.appendChild(h3);
-  var pre = document.createElement('pre'); pre.textContent = template; wrap.appendChild(pre);
-  var btn = document.createElement('button'); btn.className = 'copy-btn'; btn.textContent = '複製到剪貼簿';
-  btn.onclick = function() {
-    navigator.clipboard.writeText(template).then(function() {
-      btn.textContent = '已複製 ✓';
-      setTimeout(function() { btn.textContent = '複製到剪貼簿'; }, 1500);
+
+  // 標題列：H3 + dirty 提示 + 還原按鈕（只針對左區）
+  var head = document.createElement('div');
+  head.style.cssText = 'display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;';
+  var h3 = document.createElement('h3'); h3.textContent = '文字輸出模板（即時依分配同步）';
+  h3.style.cssText = 'margin:0;font-size:14px;';
+  head.appendChild(h3);
+
+  // dirty 狀態：若使用者編輯過且系統模板已變，顯示
+  var isDirty = REC_TEMPLATE_USER_EDITED && REC_TEMPLATE_USER_EDITED !== template;
+  if (isDirty) {
+    var dirtyBadge = document.createElement('span');
+    dirtyBadge.textContent = '💾 已修改（系統版本已更新）';
+    dirtyBadge.style.cssText = 'font-size:13px;color:#d97706;background:#fef3c7;border:1px solid #fcd34d;padding:2px 8px;border-radius:4px;';
+    head.appendChild(dirtyBadge);
+
+    var restoreBtn = document.createElement('button');
+    restoreBtn.textContent = '↺ 還原系統版本';
+    restoreBtn.style.cssText = 'padding:4px 10px;border:1px solid #d6d3d1;background:white;border-radius:4px;cursor:pointer;font-size:13px;';
+    restoreBtn.onclick = function() {
+      if (confirm('確定還原系統版本？你的修改會被覆蓋。')) {
+        REC_TEMPLATE_USER_EDITED = null;
+        if (REC_LAST) buildTemplate(REC_LAST.top6, REC_LAST.primary, REC_LAST.backup1, REC_LAST.backup2);
+      }
+    };
+    head.appendChild(restoreBtn);
+  } else if (REC_TEMPLATE_USER_EDITED) {
+    var savedBadge = document.createElement('span');
+    savedBadge.textContent = '✏️ 已自訂編輯';
+    savedBadge.style.cssText = 'font-size:13px;color:#1f2937;background:#f5f5f4;border:1px solid #d6d3d1;padding:2px 8px;border-radius:4px;';
+    head.appendChild(savedBadge);
+    var clearEditBtn = document.createElement('button');
+    clearEditBtn.textContent = '↺ 清除自訂、回到系統版本';
+    clearEditBtn.style.cssText = 'padding:4px 10px;border:1px solid #d6d3d1;background:white;border-radius:4px;cursor:pointer;font-size:13px;';
+    clearEditBtn.onclick = function() {
+      if (confirm('清除自訂、回到系統版本？')) {
+        REC_TEMPLATE_USER_EDITED = null;
+        if (REC_LAST) buildTemplate(REC_LAST.top6, REC_LAST.primary, REC_LAST.backup1, REC_LAST.backup2);
+      }
+    };
+    head.appendChild(clearEditBtn);
+  }
+  wrap.appendChild(head);
+
+  // ===== 左右兩區並排 =====
+  var twoCol = document.createElement('div');
+  twoCol.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:14px;';
+
+  // 左區：完整模板（可編輯）
+  var leftBox = document.createElement('div');
+  var leftHead = document.createElement('div');
+  leftHead.style.cssText = 'font-size:13px;color:#57534e;margin-bottom:6px;font-weight:500;';
+  leftHead.textContent = '完整模板（可編輯）';
+  leftBox.appendChild(leftHead);
+
+  var displayText = REC_TEMPLATE_USER_EDITED || template;
+  var ta = document.createElement('textarea');
+  ta.value = displayText;
+  ta.style.cssText = 'width:100%;min-height:380px;padding:10px 12px;border:1px solid #d6d3d1;border-radius:4px;font-family:monospace;font-size:13px;line-height:1.6;resize:vertical;background:#fafaf9;box-sizing:border-box;';
+  ta.addEventListener('input', function() {
+    REC_TEMPLATE_USER_EDITED = ta.value;
+    var newDirty = REC_TEMPLATE_USER_EDITED && REC_TEMPLATE_USER_EDITED !== template;
+    if (newDirty !== isDirty) {
+      buildTemplate(top6, primary, backup1, backup2);
+      var newTa = document.querySelector('#templateBox textarea');
+      if (newTa) { newTa.focus(); newTa.setSelectionRange(newTa.value.length, newTa.value.length); }
+    }
+  });
+  leftBox.appendChild(ta);
+
+  var leftBtn = document.createElement('button'); leftBtn.className = 'copy-btn';
+  leftBtn.textContent = '複製完整模板';
+  leftBtn.style.marginTop = '8px';
+  leftBtn.onclick = function() {
+    navigator.clipboard.writeText(ta.value).then(function() {
+      leftBtn.textContent = '已複製 ✓';
+      setTimeout(function() { leftBtn.textContent = '複製完整模板'; }, 1500);
     });
   };
-  wrap.appendChild(btn);
+  leftBox.appendChild(leftBtn);
+  twoCol.appendChild(leftBox);
+
+  // 右區：完整模板（外殼一樣），只是「老師推薦」段換成純名單依 tag 排序
+  // 收集主+備1+備2 三區的所有老師名（去重）
+  var allNames = [];
+  var seen = new Set();
+  ['primary', 'backup1', 'backup2'].forEach(function(z) {
+    REC_ASSIGN[z].forEach(function(n) {
+      if (!seen.has(n)) { seen.add(n); allNames.push(n); }
+    });
+  });
+
+  // 依 tag 優先級排序：overall < if_good < none < no_half < never
+  var TAG_PRIORITY = { overall: 0, if_good: 1, none: 2, no_half: 3, never: 4 };
+  allNames.sort(function(a, b) {
+    var ta_ = DATA.teachers.list.find(function(x) { return x.name === a; });
+    var tb_ = DATA.teachers.list.find(function(x) { return x.name === b; });
+    var pa = TAG_PRIORITY[(ta_ && ta_.tag) || 'none'];
+    var pb = TAG_PRIORITY[(tb_ && tb_.tag) || 'none'];
+    if (pa !== pb) return pa - pb;
+    return a.localeCompare(b);
+  });
+
+  var pureNamesText = allNames.length ? allNames.map(function(n) { return '  ' + n; }).join('\n') : '  (尚未指派老師)';
+
+  // 用相同模板外殼，但 assignText 換成 pureNamesText
+  var templateRight =
+'─── 開始的上課節奏 ───\n' +
+'1.可以優先請上進度班, 熟悉美國教材\n' +
+'2.上課一個月之後學習導師會根據上課情況推薦\n' +
+'3.八周內(' + dateRange + ')有上到16堂課(每周2堂左右) : 可再加贈 2堂選修\n\n' +
+'─── ' + studentName + '的上課 老師推薦 ───\n' +
+pureNamesText + '\n\n' +
+'額外推薦\n\n優質老師1\n' + BEST_TEACHER_FIXED + ' : 雖然開課時間比較晚, 但如果有合適的時間建議上看看\n\n' +
+extraText +
+'目前都已經有先幫' + studentName + '加入喜愛老師\n\n' +
+'─── 今天還有提到的 ───\n' +
+'1.選修-Steam課程 比如"【STEAM SCIENCE】"\n' +
+'Kids Level 3-6的挑戰, 上之前可以跟客服確認教材包\n' +
+'我們也可以先找 Lv1~2的來嘗試(比較不用特別準備)\n' +
+'2.知識魔法屋\n每個月3、17號開放上旬和下旬的課程可以預訂\n' +
+'同樣可以挑戰看看 Level 2- Level 3, 或回到 Levl1看看\n';
+
+  var rightBox = document.createElement('div');
+  var rightHead = document.createElement('div');
+  rightHead.style.cssText = 'font-size:13px;color:#57534e;margin-bottom:6px;font-weight:500;';
+  rightHead.textContent = '純名單版（依 tag 排序）';
+  rightBox.appendChild(rightHead);
+
+  var ta2 = document.createElement('textarea');
+  ta2.value = templateRight;
+  ta2.readOnly = true;
+  ta2.style.cssText = 'width:100%;min-height:380px;padding:10px 12px;border:1px solid #d6d3d1;border-radius:4px;font-family:monospace;font-size:13px;line-height:1.6;resize:vertical;background:#fafaf9;box-sizing:border-box;';
+  rightBox.appendChild(ta2);
+
+  var rightBtn = document.createElement('button'); rightBtn.className = 'copy-btn';
+  rightBtn.textContent = '複製純名單版';
+  rightBtn.style.marginTop = '8px';
+  rightBtn.onclick = function() {
+    navigator.clipboard.writeText(ta2.value).then(function() {
+      rightBtn.textContent = '已複製 ✓';
+      setTimeout(function() { rightBtn.textContent = '複製純名單版'; }, 1500);
+    });
+  };
+  rightBox.appendChild(rightBtn);
+  twoCol.appendChild(rightBox);
+
+  wrap.appendChild(twoCol);
   box.appendChild(wrap);
 }
 
 // ===== Feedback tab =====
+// ===== 影片頁 =====
+function buildVideoTab() {
+  // 套用 search input + filter button listener（只設一次）
+  var searchEl = document.getElementById('videoSearch');
+  if (searchEl && !searchEl._bound) {
+    searchEl.addEventListener('input', function() {
+      VIDEO_PAGE.search = searchEl.value.trim().toLowerCase();
+      renderVideoGrid();
+    });
+    searchEl._bound = true;
+  }
+
+  // 老師篩選 chip
+  var tF = document.getElementById('videoTeacherFilter');
+  if (tF) {
+    tF.innerHTML = '';
+    var allTC = (DATA.videos || []).length;
+    tF.appendChild(buildVideoChip('全部', 'all', VIDEO_PAGE.teacherFilter === 'all', allTC, function() {
+      VIDEO_PAGE.teacherFilter = 'all'; buildVideoTab();
+    }));
+    // 依出現次數降序取所有有影片的老師
+    var teacherCount = {};
+    (DATA.videos || []).forEach(function(v) {
+      if (v.teacherName) teacherCount[v.teacherName] = (teacherCount[v.teacherName] || 0) + 1;
+    });
+    var teachers = Object.keys(teacherCount).sort(function(a, b) {
+      return teacherCount[b] - teacherCount[a] || a.localeCompare(b);
+    });
+    teachers.forEach(function(name) {
+      tF.appendChild(buildVideoChip(name, name, VIDEO_PAGE.teacherFilter === name, teacherCount[name], function() {
+        VIDEO_PAGE.teacherFilter = name; buildVideoTab();
+      }));
+    });
+  }
+
+  // 學員等級篩選 chip
+  var lF = document.getElementById('videoLevelFilter');
+  if (lF) {
+    lF.innerHTML = '';
+    lF.appendChild(buildVideoChip('全部', 'all', VIDEO_PAGE.levelFilter === 'all', (DATA.videos || []).length, function() {
+      VIDEO_PAGE.levelFilter = 'all'; buildVideoTab();
+    }));
+    var levelCount = {};
+    (DATA.videos || []).forEach(function(v) {
+      var lv = (v.studentLevel || '').trim() || '(未填)';
+      levelCount[lv] = (levelCount[lv] || 0) + 1;
+    });
+    Object.keys(levelCount).sort().forEach(function(lv) {
+      lF.appendChild(buildVideoChip(lv, lv, VIDEO_PAGE.levelFilter === lv, levelCount[lv], function() {
+        VIDEO_PAGE.levelFilter = lv; buildVideoTab();
+      }));
+    });
+  }
+
+  renderVideoGrid();
+}
+
+function buildVideoChip(label, value, active, count, onClick) {
+  var b = document.createElement('button');
+  b.className = 'filter-btn' + (active ? ' active' : '');
+  b.textContent = label + (count !== undefined ? ' (' + count + ')' : '');
+  b.onclick = onClick;
+  return b;
+}
+
+// YouTube URL 取縮圖
+function getYouTubeThumb(url) {
+  if (!url) return null;
+  var m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([A-Za-z0-9_-]{11})/);
+  if (m) return 'https://img.youtube.com/vi/' + m[1] + '/mqdefault.jpg';
+  return null;
+}
+
+function renderVideoGrid() {
+  var grid = document.getElementById('videoGrid');
+  var statsEl = document.getElementById('videoTabStats');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  var videos = (DATA.videos || []).slice();
+  // 篩選
+  var filtered = videos.filter(function(v) {
+    if (VIDEO_PAGE.teacherFilter !== 'all' && v.teacherName !== VIDEO_PAGE.teacherFilter) return false;
+    if (VIDEO_PAGE.levelFilter !== 'all') {
+      var lv = (v.studentLevel || '').trim() || '(未填)';
+      if (lv !== VIDEO_PAGE.levelFilter) return false;
+    }
+    if (VIDEO_PAGE.search) {
+      var blob = ((v.studentName || '') + ' ' + (v.note || '') + ' ' + (v.teacherName || '')).toLowerCase();
+      if (blob.indexOf(VIDEO_PAGE.search) < 0) return false;
+    }
+    return true;
+  });
+
+  // 排序：新→舊（classDate desc，無就 createdAt）
+  filtered.sort(function(a, b) {
+    var da = new Date(a.classDate || a.createdAt || 0).getTime();
+    var db = new Date(b.classDate || b.createdAt || 0).getTime();
+    return db - da;
+  });
+
+  if (statsEl) statsEl.textContent = '顯示 ' + filtered.length + ' / ' + videos.length + ' 部影片';
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="video-empty">無符合條件的影片</div>';
+    return;
+  }
+
+  filtered.forEach(function(v) {
+    var card = document.createElement('div'); card.className = 'video-card';
+
+    // 縮圖
+    var thumb = document.createElement('div'); thumb.className = 'video-thumb';
+    var ytThumb = getYouTubeThumb(v.videoUrl);
+    // 取對應老師的大頭照當 fallback
+    var teacher = DATA.teachers.list.find(function(x) { return x.name === v.teacherName; });
+    var teacherPhoto = null;
+    if (teacher) {
+      teacherPhoto = teacher.photoData || (teacher.photoKey ? buildPhotoUrl(teacher.photoKey) : null);
+    }
+    // 判斷服務類型（給 badge 用）
+    var serviceType = '影片';
+    if (v.videoUrl) {
+      var u = v.videoUrl.toLowerCase();
+      if (u.indexOf('webex') >= 0) serviceType = 'Webex';
+      else if (u.indexOf('youtube') >= 0 || u.indexOf('youtu.be') >= 0) serviceType = 'YouTube';
+      else if (u.indexOf('zoom') >= 0) serviceType = 'Zoom';
+      else if (u.indexOf('drive.google') >= 0) serviceType = 'Drive';
+    }
+
+    if (ytThumb) {
+      // YouTube 用官方縮圖
+      var img = document.createElement('img'); img.src = ytThumb; img.alt = '';
+      img.onerror = function() {
+        img.remove();
+        // 改用老師頭像 fallback
+        if (teacherPhoto) {
+          var img3 = document.createElement('img'); img3.src = teacherPhoto;
+          img3.style.cssText = 'width:100%;height:100%;object-fit:cover;opacity:0.85;';
+          thumb.appendChild(img3);
+        } else {
+          var ph = document.createElement('div'); ph.className = 'video-thumb-placeholder'; ph.textContent = '(縮圖無法載入)';
+          thumb.appendChild(ph);
+        }
+      };
+      thumb.appendChild(img);
+    } else if (teacherPhoto) {
+      // 非 YouTube：用老師大頭照
+      var img2 = document.createElement('img'); img2.src = teacherPhoto;
+      img2.style.cssText = 'width:100%;height:100%;object-fit:cover;opacity:0.85;';
+      thumb.appendChild(img2);
+    } else {
+      // 都沒有：placeholder
+      var ph = document.createElement('div'); ph.className = 'video-thumb-placeholder'; ph.textContent = '(無縮圖)';
+      thumb.appendChild(ph);
+    }
+
+    // 服務類型 badge 放左上
+    var serviceBadge = document.createElement('div');
+    serviceBadge.textContent = serviceType;
+    serviceBadge.style.cssText = 'position:absolute;top:6px;left:6px;background:rgba(0,0,0,0.75);color:white;padding:2px 6px;border-radius:3px;font-size:13px;font-weight:500;';
+    thumb.appendChild(serviceBadge);
+
+    // 播放鍵 overlay
+    if (v.videoUrl) {
+      var play = document.createElement('div'); play.className = 'video-thumb-play'; play.textContent = '▶';
+      thumb.appendChild(play);
+    }
+
+    thumb.onclick = function() { if (v.videoUrl) window.open(v.videoUrl, '_blank'); };
+    card.appendChild(thumb);
+
+    // 內文
+    var meta = document.createElement('div'); meta.className = 'video-meta';
+
+    if (v.teacherName) {
+      var row = document.createElement('div'); row.className = 'video-meta-row';
+      var l = document.createElement('span'); l.className = 'lbl'; l.textContent = '老師';
+      var vl = document.createElement('span'); vl.className = 'val teacher'; vl.textContent = v.teacherName;
+      vl.onclick = function() {
+        var t = DATA.teachers.list.find(function(x) { return x.name === v.teacherName; });
+        if (t) openModal(t);
+      };
+      row.appendChild(l); row.appendChild(vl); meta.appendChild(row);
+    }
+
+    if (v.studentName || v.studentLevel) {
+      var row2 = document.createElement('div'); row2.className = 'video-meta-row';
+      var l = document.createElement('span'); l.className = 'lbl'; l.textContent = '學員';
+      var val = document.createElement('span'); val.className = 'val';
+      var parts = [];
+      if (v.studentName) parts.push(v.studentName);
+      if (v.studentLevel) {
+        var b = document.createElement('span'); b.className = 'lvl-badge'; b.textContent = v.studentLevel;
+        val.textContent = v.studentName || '';
+        val.appendChild(document.createTextNode(v.studentName ? ' ' : ''));
+        val.appendChild(b);
+        row2.appendChild(l); row2.appendChild(val); meta.appendChild(row2);
+      } else {
+        val.textContent = parts.join(' ');
+        row2.appendChild(l); row2.appendChild(val); meta.appendChild(row2);
+      }
+    }
+
+    if (v.note) {
+      var note = document.createElement('div'); note.className = 'note'; note.textContent = v.note;
+      meta.appendChild(note);
+    }
+
+    if (v.classDate) {
+      var dt = document.createElement('div'); dt.className = 'date';
+      try {
+        var d = new Date(v.classDate);
+        dt.textContent = '📅 ' + (isNaN(d.getTime()) ? v.classDate : new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit' }).format(d));
+      } catch (e) { dt.textContent = '📅 ' + v.classDate; }
+      meta.appendChild(dt);
+    }
+
+    card.appendChild(meta);
+    grid.appendChild(card);
+  });
+}
+
 function buildFeedbackTab() {
   var list = document.getElementById('fbList'); list.innerHTML = '';
   if (!DATA.feedback.length) {
