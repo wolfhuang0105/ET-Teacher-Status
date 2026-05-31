@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ETalking Teacher StatusMap v1.5.6</title>
+<title>ETalking Teacher StatusMap v1.6.7</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f5f5f4; color: #1f2937; font-size: 16px; }
@@ -41,7 +41,7 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 .card-name { font-weight: 500; margin-bottom: 6px; color: #1f2937; }
 .card-tag { display: inline-block; padding: 3px 10px; border-radius: 3px; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
 .card-info { font-size: 14px; color: #57534e; line-height: 1.5; }
-.card-note { margin-top: 6px; padding: 4px 8px; background: #fef3c7; border: 1px solid #fde68a; border-radius: 3px; font-size: 14px; color: #78350f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-note { margin-top: 6px; padding: 4px 8px; background: #fef3c7; border: 1px solid #fde68a; border-radius: 3px; font-size: 14px; color: #78350f; white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
 .video-badge { display: inline-block; margin-left: 6px; padding: 3px 8px; background: #ddd6fe; color: #5b21b6; border-radius: 3px; font-size: 14px; }
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
 .modal-overlay.active { display: flex; }
@@ -366,6 +366,11 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 .sched-table th { background: #f5f5f4; font-weight: 500; color: #57534e; }
 .sched-table td.has { background: #e0f2fe; color: #0c4a6e; }
 .sched-table td.weekend-row { background: #fafaf9; }
+/* 列表卡內 sched-table 縮小版 */
+.card-sched-wrap .modal-section { padding: 0; margin: 0; background: transparent; }
+.card-sched-wrap .modal-section h3 { display: none; }
+.card-sched-wrap .sched-table { font-size: 13px; margin-top: 0; }
+.card-sched-wrap .sched-table th, .card-sched-wrap .sched-table td { padding: 2px 4px; }
 .sched-table td.weekend-row.has { background: #bae6fd; }
 .timeslots-src { font-family: monospace; font-size: 14px; color: #78716c; background: #fafaf9; padding: 8px; border-radius: 4px; line-height: 1.6; word-break: break-all; max-height: 120px; overflow: auto; }
 </style>
@@ -373,7 +378,7 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 <body>
 
 <div class="header">
-  <h1>ETalking Teacher StatusMap <span style="font-size:13px;opacity:0.7;font-weight:400;margin-left:6px;">v1.5.6</span></h1>
+  <h1>ETalking Teacher StatusMap <span style="font-size:13px;opacity:0.7;font-weight:400;margin-left:6px;">v1.6.7</span></h1>
   <span class="meta" id="meta"></span>
 </div>
 
@@ -488,7 +493,7 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 
 <script>
 // ===== App Meta =====
-var APP_VERSION = '1.5.6';
+var APP_VERSION = '1.6.7';
 console.log('%c ETalking Teacher StatusMap v' + APP_VERSION + ' ', 'background:#2563eb;color:white;padding:4px 8px;border-radius:3px;font-weight:bold;');
 
 // ===== State =====
@@ -741,6 +746,8 @@ function buildCard(t) {
     card.appendChild(ph);
   }
   var body = document.createElement('div'); body.className = 'card-body';
+
+  // 1. 名字 + 影片 badge
   var nameEl = document.createElement('div'); nameEl.className = 'card-name';
   nameEl.textContent = t.name;
   var videos = getTeacherVideos(t.name);
@@ -749,26 +756,200 @@ function buildCard(t) {
     badge.textContent = '影片 x' + videos.length; nameEl.appendChild(badge);
   }
   body.appendChild(nameEl);
+
+  // 2. 標籤（沒 tag 自動顯示「平凡」）
   if (t.tag && TAG_DEFS[t.tag]) {
     var cfg = TAG_DEFS[t.tag];
     var tagEl = document.createElement('span'); tagEl.className = 'card-tag';
     tagEl.textContent = cfg.label; tagEl.style.background = cfg.bg; tagEl.style.color = cfg.color;
     body.appendChild(tagEl);
+  } else {
+    var tagEl0 = document.createElement('span'); tagEl0.className = 'card-tag';
+    tagEl0.textContent = '平凡';
+    tagEl0.style.background = '#f3f4f6';
+    tagEl0.style.color = '#6b7280';
+    body.appendChild(tagEl0);
   }
-  var info = document.createElement('div'); info.className = 'card-info';
-  var parts = [];
-  if (t.weekdays && t.weekdays.length) parts.push('星期 ' + t.weekdays.join('、'));
-  if (t.slots && t.slots.length) parts.push(t.slots.join('、'));
-  info.textContent = parts.join(' · ');
-  body.appendChild(info);
+
+  // 3. 時段整理表格（縮小版）
+  var schedWrap = document.createElement('div');
+  schedWrap.className = 'card-sched-wrap';
+  schedWrap.style.cssText = 'margin-top:6px;';
+  schedWrap.addEventListener('click', function(ev) { ev.stopPropagation(); });
+  schedWrap.appendChild(buildScheduleTable(t));
+  body.appendChild(schedWrap);
+
+  // 4. 家長介紹範本（2 tabs 按鈕，折疊式）
+  body.appendChild(buildCardPitchTabs(t));
+
+  // 5. 老師特性備註（最下方）
   if (t.note) {
     var noteEl = document.createElement('div'); noteEl.className = 'card-note';
     noteEl.title = t.note; noteEl.textContent = t.note;
     body.appendChild(noteEl);
   }
+
   card.appendChild(body);
-  card.addEventListener('click', function() { openModal(t); });
+  card.addEventListener('click', function(ev) {
+    // 若點到 pitch 區內元素就不開 modal
+    if (ev.target.closest('.card-pitch-area')) return;
+    openModal(t);
+  });
   return card;
+}
+
+// 列表卡上的「家長介紹範本」折疊區
+function buildCardPitchTabs(t) {
+  var area = document.createElement('div');
+  area.className = 'card-pitch-area';
+  area.style.cssText = 'margin-top:6px;display:flex;flex-direction:column;gap:4px;';
+
+  var tabRow = document.createElement('div');
+  tabRow.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap;';
+
+  var contentBox = document.createElement('div');
+  contentBox.style.cssText = 'display:none;';
+
+  var activeTab = null; // 'rec' | 'def' | null（全部折疊）
+
+  function btn(key, label, bg, color, hasContent) {
+    var b = document.createElement('button');
+    b.dataset.key = key;
+    b.dataset.hasContent = hasContent ? '1' : '0';
+    if (hasContent) {
+      // 有內容：實心色塊 + 白字 + 對勾
+      b.style.cssText = 'flex:1 1 110px;min-width:0;padding:5px 6px;font-size:13px;border:1px solid ' + color + ';background:' + color + ';color:white;border-radius:4px;cursor:pointer;font-weight:500;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;';
+      b.textContent = '✓ ' + label;
+    } else {
+      // 未填：虛線淡色
+      b.style.cssText = 'flex:1 1 110px;min-width:0;padding:5px 6px;font-size:13px;border:1px dashed #d6d3d1;background:#fafaf9;color:#a8a29e;border-radius:4px;cursor:pointer;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;';
+      b.textContent = label + ' ✎';
+    }
+    b.onclick = function(ev) {
+      ev.stopPropagation();
+      if (activeTab === key) {
+        activeTab = null;
+        contentBox.style.display = 'none';
+      } else {
+        activeTab = key;
+        contentBox.style.display = 'block';
+        renderContent();
+      }
+      renderTabStyle();
+    };
+    return b;
+  }
+
+  var hasRec = !!(t.parentPitchRec && t.parentPitchRec.trim());
+  var hasDef = !!(t.parentPitchDef && t.parentPitchDef.trim());
+
+  var bRec = btn('rec', '推薦話術', '#d1fae5', '#059669', hasRec);
+  var bDef = btn('def', '防守話術', '#fef3c7', '#b45309', hasDef);
+  tabRow.appendChild(bRec); tabRow.appendChild(bDef);
+  area.appendChild(tabRow);
+  area.appendChild(contentBox);
+
+  function renderTabStyle() {
+    [bRec, bDef].forEach(function(b) {
+      var active = b.dataset.key === activeTab;
+      b.style.outline = active ? '2px solid #2563eb' : 'none';
+      b.style.outlineOffset = '1px';
+    });
+  }
+
+  // 重新整理單一按鈕視覺（儲存後呼叫）
+  function refreshTabBtn(b, key, label, color) {
+    var hasContent = key === 'rec'
+      ? !!(t.parentPitchRec && t.parentPitchRec.trim())
+      : !!(t.parentPitchDef && t.parentPitchDef.trim());
+    b.dataset.hasContent = hasContent ? '1' : '0';
+    if (hasContent) {
+      b.style.cssText = 'flex:1 1 110px;min-width:0;padding:5px 6px;font-size:13px;border:1px solid ' + color + ';background:' + color + ';color:white;border-radius:4px;cursor:pointer;font-weight:500;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;';
+      b.textContent = '✓ ' + label;
+    } else {
+      b.style.cssText = 'flex:1 1 110px;min-width:0;padding:5px 6px;font-size:13px;border:1px dashed #d6d3d1;background:#fafaf9;color:#a8a29e;border-radius:4px;cursor:pointer;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;';
+      b.textContent = label + ' ✎';
+    }
+  }
+
+  function autoResize(ta) {
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(60, ta.scrollHeight + 2) + 'px';
+  }
+
+  function renderContent() {
+    contentBox.innerHTML = '';
+    var isRec = activeTab === 'rec';
+    var current = isRec ? (t.parentPitchRec || '') : (t.parentPitchDef || '');
+
+    var ta = document.createElement('textarea');
+    ta.value = current;
+    ta.placeholder = isRec
+      ? '推薦話術：擅長領域、教學風格...'
+      : '防守話術：可能會被質疑的地方 + 回應...';
+    ta.style.cssText = 'width:100%;min-height:60px;padding:6px 8px;border:1px solid #d6d3d1;border-radius:4px;font-size:13px;line-height:1.5;resize:none;box-sizing:border-box;overflow:hidden;background:' + (isRec ? '#f0fdf4' : '#fffbeb') + ';margin-top:4px;';
+    ta.addEventListener('click', function(ev) { ev.stopPropagation(); });
+    ta.addEventListener('input', function() { autoResize(ta); });
+    contentBox.appendChild(ta);
+    setTimeout(function() { autoResize(ta); }, 0);
+
+    var btnRow = document.createElement('div');
+    btnRow.style.cssText = 'display:flex;gap:4px;margin-top:4px;align-items:center;';
+
+    var saveBtn = document.createElement('button');
+    saveBtn.textContent = '儲存';
+    saveBtn.style.cssText = 'padding:3px 10px;font-size:13px;background:#2563eb;color:white;border:none;border-radius:3px;cursor:pointer;';
+    var status = document.createElement('span');
+    status.style.cssText = 'font-size:13px;color:#78716c;';
+
+    saveBtn.onclick = function(ev) {
+      ev.stopPropagation();
+      saveBtn.disabled = true;
+      status.textContent = '儲存中…';
+      var payload = { name: t.name };
+      if (isRec) payload.parentPitchRec = ta.value;
+      else payload.parentPitchDef = ta.value;
+      postAction('updateTeacher', payload)
+        .then(function() {
+          if (isRec) t.parentPitchRec = ta.value;
+          else t.parentPitchDef = ta.value;
+          var inList = DATA.teachers.list.find(function(x) { return x.name === t.name; });
+          if (inList) {
+            if (isRec) inList.parentPitchRec = ta.value;
+            else inList.parentPitchDef = ta.value;
+          }
+          status.textContent = '✓ 已儲存';
+          status.style.color = '#059669';
+          // 更新按鈕視覺（hint 切換）
+          refreshTabBtn(bRec, 'rec', '推薦話術', '#059669');
+          refreshTabBtn(bDef, 'def', '防守話術', '#b45309');
+          renderTabStyle();
+          setTimeout(function() { status.textContent = ''; saveBtn.disabled = false; }, 1500);
+        })
+        .catch(function(err) {
+          status.textContent = '失敗：' + err.message;
+          status.style.color = '#dc2626';
+          saveBtn.disabled = false;
+        });
+    };
+    btnRow.appendChild(saveBtn);
+
+    var copyBtn = document.createElement('button');
+    copyBtn.textContent = '複製';
+    copyBtn.style.cssText = 'padding:3px 10px;font-size:13px;background:#6366f1;color:white;border:none;border-radius:3px;cursor:pointer;';
+    copyBtn.onclick = function(ev) {
+      ev.stopPropagation();
+      navigator.clipboard.writeText(ta.value).then(function() {
+        copyBtn.textContent = '✓';
+        setTimeout(function() { copyBtn.textContent = '複製'; }, 1500);
+      });
+    };
+    btnRow.appendChild(copyBtn);
+    btnRow.appendChild(status);
+    contentBox.appendChild(btnRow);
+  }
+
+  return area;
 }
 
 // ===== Modal (with edit) =====
@@ -796,20 +977,23 @@ function openModal(t) {
     body.appendChild(img2);
   }
 
-  // tag/note 編輯區
+  // 影片管理區（名字下方）
+  body.appendChild(buildVideosSection(teacher));
+
+  // tag + 老師特性備註（中段）
   body.appendChild(buildEditSection(teacher));
 
-  // 時段整理表格
-  body.appendChild(buildScheduleTable(teacher));
-
-  // 影片管理區
-  body.appendChild(buildVideosSection(teacher));
+  // 家長介紹範本（推薦/防守）
+  body.appendChild(buildParentPitchSection(teacher));
 
   // 學員回饋
   var fbs = DATA.feedback.filter(function(f) { return f.consultantName === teacher.name; });
   if (fbs.length) body.appendChild(buildFeedbackSection(fbs));
 
-  // 授課時段 src 備註（最下方）
+  // 時段整理表格（最下方）
+  body.appendChild(buildScheduleTable(teacher));
+
+  // 授課時段 src 備註（最下方之後）
   if (teacher.timeslots && teacher.timeslots.length) {
     var srcSec = document.createElement('div'); srcSec.className = 'modal-section';
     var sh = document.createElement('h3'); sh.textContent = 'src 備註：原始授課時段 (' + teacher.timeslots.length + ')';
@@ -884,14 +1068,21 @@ function buildEditSection(teacher) {
   tagRow.appendChild(tagBtnGroup);
   sec.appendChild(tagRow);
 
-  // note textarea
+  // note textarea（自適應高度）
   var noteRow = document.createElement('div'); noteRow.className = 'edit-row';
   var noteLabel = document.createElement('span'); noteLabel.style.cssText = 'font-size: 14px;color:#78716c;min-width:40px;';
   noteLabel.textContent = '備註：'; noteRow.appendChild(noteLabel);
   sec.appendChild(noteRow);
   var noteTextarea = document.createElement('textarea'); noteTextarea.value = teacher.note || '';
-  noteTextarea.style.width = '100%';
+  noteTextarea.style.cssText = 'width:100%;min-height:60px;padding:8px 10px;border:1px solid #d6d3d1;border-radius:4px;font-size:13px;line-height:1.5;resize:none;box-sizing:border-box;overflow:hidden;';
+  // 自適應高度
+  function autoResize(ta) {
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(60, ta.scrollHeight + 2) + 'px';
+  }
+  noteTextarea.addEventListener('input', function() { autoResize(noteTextarea); });
   sec.appendChild(noteTextarea);
+  setTimeout(function() { autoResize(noteTextarea); }, 0);
 
   var btnRow = document.createElement('div'); btnRow.className = 'edit-row';
   btnRow.style.marginTop = '6px';
@@ -915,6 +1106,132 @@ function buildEditSection(teacher) {
   };
   btnRow.appendChild(saveBtn); btnRow.appendChild(status);
   sec.appendChild(btnRow);
+  return sec;
+}
+
+// 家長介紹範本（推薦/防守）2 tabs
+function buildParentPitchSection(teacher) {
+  var sec = document.createElement('div'); sec.className = 'modal-section';
+  var h3 = document.createElement('h3'); h3.textContent = '向家長介紹的範本';
+  sec.appendChild(h3);
+
+  // tab bar
+  var tabBar = document.createElement('div');
+  tabBar.style.cssText = 'display:flex;gap:0;border-bottom:1px solid #d6d3d1;margin-bottom:8px;';
+
+  var activeTab = 'rec'; // 'rec' 或 'def'
+
+  function mkTab(key, label, color) {
+    var tab = document.createElement('div');
+    tab.dataset.key = key;
+    tab.style.cssText = 'padding:6px 14px;cursor:pointer;font-size:13px;border:1px solid transparent;border-bottom:none;border-radius:4px 4px 0 0;margin-right:2px;color:' + color + ';';
+    tab.textContent = label;
+    tab.onclick = function() {
+      activeTab = key;
+      renderTabs();
+      renderContent();
+    };
+    return tab;
+  }
+  var tabRec = mkTab('rec', '🟢 推薦話術', '#059669');
+  var tabDef = mkTab('def', '🛡️ 防守話術', '#b45309');
+  tabBar.appendChild(tabRec); tabBar.appendChild(tabDef);
+  sec.appendChild(tabBar);
+
+  function renderTabs() {
+    [tabRec, tabDef].forEach(function(tab) {
+      var active = tab.dataset.key === activeTab;
+      if (active) {
+        var c = tab.dataset.key === 'rec' ? '#059669' : '#b45309';
+        tab.style.background = tab.dataset.key === 'rec' ? '#d1fae5' : '#fef3c7';
+        tab.style.borderColor = c;
+        tab.style.borderBottom = '1px solid ' + (tab.dataset.key === 'rec' ? '#d1fae5' : '#fef3c7');
+        tab.style.fontWeight = '600';
+      } else {
+        tab.style.background = '#fafaf9';
+        tab.style.borderColor = '#d6d3d1';
+        tab.style.borderBottom = '1px solid #d6d3d1';
+        tab.style.fontWeight = '400';
+      }
+    });
+  }
+
+  var contentBox = document.createElement('div');
+  sec.appendChild(contentBox);
+
+  var recText = teacher.parentPitchRec || '';
+  var defText = teacher.parentPitchDef || '';
+
+  function autoResize(ta) {
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(80, ta.scrollHeight + 2) + 'px';
+  }
+
+  function renderContent() {
+    contentBox.innerHTML = '';
+    var isRec = activeTab === 'rec';
+    var ta = document.createElement('textarea');
+    ta.value = isRec ? recText : defText;
+    ta.placeholder = isRec
+      ? '例：這位老師很擅長帶低齡學員開口，課堂節奏明快...'
+      : '例：如果家長覺得網路偶有不穩，可以說明老師的補救機制...';
+    ta.style.cssText = 'width:100%;min-height:80px;padding:8px 10px;border:1px solid #d6d3d1;border-radius:4px;font-size:13px;line-height:1.5;resize:none;box-sizing:border-box;overflow:hidden;background:' + (isRec ? '#f0fdf4' : '#fffbeb') + ';';
+    ta.addEventListener('input', function() {
+      autoResize(ta);
+      if (isRec) recText = ta.value;
+      else defText = ta.value;
+    });
+    contentBox.appendChild(ta);
+    setTimeout(function() { autoResize(ta); }, 0);
+
+    // 儲存 + 複製 按鈕列
+    var btnRow = document.createElement('div');
+    btnRow.style.cssText = 'display:flex;gap:8px;margin-top:6px;align-items:center;';
+
+    var saveBtn = document.createElement('button'); saveBtn.className = 'save-btn';
+    saveBtn.textContent = '儲存' + (isRec ? '推薦話術' : '防守話術');
+    var status = document.createElement('span'); status.className = 'save-status';
+    saveBtn.onclick = function() {
+      saveBtn.disabled = true; status.textContent = '儲存中…'; status.style.color = '#78716c';
+      var payload = { name: teacher.name };
+      if (isRec) payload.parentPitchRec = recText;
+      else payload.parentPitchDef = defText;
+      postAction('updateTeacher', payload)
+        .then(function() {
+          if (isRec) teacher.parentPitchRec = recText;
+          else teacher.parentPitchDef = defText;
+          var inList = DATA.teachers.list.find(function(x) { return x.name === teacher.name; });
+          if (inList) {
+            if (isRec) inList.parentPitchRec = recText;
+            else inList.parentPitchDef = defText;
+          }
+          status.textContent = '已儲存 ✓'; status.style.color = '#059669';
+          setTimeout(function() { status.textContent = ''; saveBtn.disabled = false; }, 1500);
+        })
+        .catch(function(err) {
+          status.textContent = '失敗：' + err.message; status.style.color = '#dc2626';
+          saveBtn.disabled = false;
+        });
+    };
+    btnRow.appendChild(saveBtn);
+
+    var copyBtn = document.createElement('button');
+    copyBtn.className = 'save-btn';
+    copyBtn.style.background = '#6366f1';
+    copyBtn.textContent = '複製';
+    copyBtn.onclick = function() {
+      navigator.clipboard.writeText(ta.value).then(function() {
+        copyBtn.textContent = '已複製 ✓';
+        setTimeout(function() { copyBtn.textContent = '複製'; }, 1500);
+      });
+    };
+    btnRow.appendChild(copyBtn);
+    btnRow.appendChild(status);
+    contentBox.appendChild(btnRow);
+  }
+
+  renderTabs();
+  renderContent();
   return sec;
 }
 
