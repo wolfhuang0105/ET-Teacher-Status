@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ETalking Teacher StatusMap v1.6.7</title>
+<title>ETalking Teacher StatusMap v1.9.4</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f5f5f4; color: #1f2937; font-size: 16px; }
@@ -203,6 +203,150 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 }
 .video-empty { padding: 32px; text-align: center; color: #a8a29e; font-size: 14px; }
 
+/* ===== 推薦報告頁 ===== */
+.report-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px; margin-top: 14px;
+}
+.report-card {
+  background: white; border: 1px solid #e7e5e4; border-radius: 6px;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.report-card-photo-wrap {
+  position: relative; aspect-ratio: 1/1; overflow: hidden; background: #f5f5f4;
+}
+.report-card-photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.report-card-photo-ph {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  font-size: 42px; color: #a8a29e; background: #e7e5e4;
+}
+.report-zone-btns {
+  position: absolute; top: 6px; right: 6px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.report-zone-btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid white; cursor: pointer;
+  font-size: 13px; font-weight: 700; color: white;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  opacity: 0.55; transition: all 0.15s;
+  padding: 0;
+}
+.report-zone-btn:hover { opacity: 0.9; transform: scale(1.1); }
+.report-zone-btn.active {
+  opacity: 1; transform: scale(1.15);
+  box-shadow: 0 0 0 3px white, 0 2px 8px rgba(0,0,0,0.4);
+}
+.report-zone-btn.z-top { background: #059669; }
+.report-zone-btn.z-ok { background: #d97706; }
+.report-zone-btn.z-tried { background: #64748b; }
+.report-zone-btn.z-no { background: #dc2626; }
+.report-card-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.report-card-name { font-weight: 600; font-size: 15px; }
+.report-card-zone-label {
+  display: inline-block; font-size: 13px; padding: 2px 8px; border-radius: 3px;
+  color: white; align-self: flex-start;
+}
+.report-reason-ta {
+  width: 100%; min-height: 64px; padding: 6px 8px;
+  border: 1px solid #d6d3d1; border-radius: 4px;
+  font-size: 13px; line-height: 1.5; resize: none; overflow: hidden;
+  box-sizing: border-box; background: #fafaf9;
+}
+.report-reason-btns { display: flex; gap: 4px; align-items: center; }
+
+/* 報告池（常駐預覽 + 匯出對象） */
+.report-preview {
+  background: white; padding: 24px; border: 1px solid #e7e5e4; border-radius: 6px;
+}
+.rp-title { font-size: 20px; font-weight: 700; margin: 0 0 4px 0; color: #1f2937; }
+.rp-sub { font-size: 13px; color: #78716c; margin-bottom: 6px; }
+.rp-note-line { font-size: 14px; color: #b45309; font-weight: 500; margin-bottom: 16px; }
+.rp-zone { margin-bottom: 20px; }
+.rp-zone-head {
+  font-size: 15px; font-weight: 600; color: white;
+  padding: 6px 14px; border-radius: 4px 4px 0 0;
+}
+.rp-zone-head.z-top { background: #059669; }
+.rp-zone-head.z-ok { background: #d97706; }
+.rp-zone-head.z-tried { background: #64748b; }
+.rp-zone-head.z-no { background: #dc2626; }
+.rp-table {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border: 1px solid #d6d3d1; border-top: none;
+}
+.rp-cell {
+  border-right: 1px solid #e7e5e4; border-bottom: 1px solid #e7e5e4;
+  display: flex; flex-direction: column;
+  box-sizing: border-box; background: white;
+  position: relative;
+}
+.rp-cell:nth-child(4n) { border-right: none; }
+.rp-cell[draggable="true"] { cursor: grab; }
+.rp-cell.rp-dragging { opacity: 0.35; }
+.rp-cell.rp-dragover { outline: 3px dashed #2563eb; outline-offset: -3px; }
+.rp-cell .rp-photo {
+  width: 100%; aspect-ratio: 1; display: block; background-color: #f5f5f4;
+  /* 用 background-image + cover：格子一致、比例正常（同老師清單卡），
+     且 html2canvas 匯出不會像 object-fit 一樣被壓扁 */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.rp-cell .rp-ph {
+  width: 100%; aspect-ratio: 1; background: #e7e5e4;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 42px; color: #a8a29e;
+}
+.rp-cell .rp-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; }
+.rp-cell .rp-name { font-weight: 600; font-size: 14px; }
+.rp-cell .rp-order {
+  position: absolute; top: 6px; left: 6px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: rgba(0,0,0,0.65); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+}
+.rp-cell .rp-remove {
+  position: absolute; top: 6px; right: 6px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #ef4444; color: white; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; line-height: 1;
+  opacity: 0; transition: opacity 0.15s;
+}
+.rp-cell:hover .rp-remove { opacity: 1; }
+.rp-cell .rp-reason {
+  font-size: 13px; color: #57534e; line-height: 1.5;
+  word-break: break-word; white-space: pre-wrap;
+  border-radius: 3px; padding: 2px 4px; margin: -2px -4px;
+  cursor: text; transition: background 0.15s, outline 0.15s;
+  outline: 1px dashed transparent;
+}
+.rp-cell .rp-reason:hover {
+  background: #eff6ff; outline: 1px dashed #93c5fd;
+}
+.rp-cell .rp-reason.rp-reason-editing {
+  background: #fefce8; outline: 2px solid #eab308;
+}
+.rp-cell .rp-reason.rp-reason-saved {
+  background: #f0fdf4; outline: 2px solid #22c55e;
+}
+/* 匯出時移除編輯視覺 */
+.report-preview.exporting .rp-reason {
+  outline: none !important; background: transparent !important;
+}
+.rp-cell.rp-empty-cell { background: #fafaf9; min-height: 120px; }
+.rp-pool-empty {
+  border: 1px solid #d6d3d1; border-top: none;
+  padding: 18px; text-align: center; color: #a8a29e; font-size: 13px; font-style: italic;
+  background: #fafaf9;
+}
+/* 匯出模式：隱藏空池與操作元素 */
+.report-preview.exporting .rp-zone-empty { display: none; }
+.report-preview.exporting .rp-remove { display: none; }
+
 /* 推薦自訂分配區 */
 .assign-box {
   background: white; border: 1px solid #e7e5e4; border-radius: 6px;
@@ -378,7 +522,7 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 <body>
 
 <div class="header">
-  <h1>ETalking Teacher StatusMap <span style="font-size:13px;opacity:0.7;font-weight:400;margin-left:6px;">v1.6.7</span></h1>
+  <h1>ETalking Teacher StatusMap <span style="font-size:13px;opacity:0.7;font-weight:400;margin-left:6px;">v1.9.4</span></h1>
   <span class="meta" id="meta"></span>
 </div>
 
@@ -386,6 +530,7 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
   <div class="tab active" data-tab="teachers">老師清單</div>
   <div class="tab" data-tab="calendar">日曆</div>
   <div class="tab" data-tab="recommend">推薦引擎</div>
+  <div class="tab" data-tab="report">推薦報告</div>
   <div class="tab" data-tab="videos">影片快查</div>
   <div class="tab" data-tab="feedback">學員回饋</div>
   <div class="tab" data-tab="config">設定</div>
@@ -454,6 +599,26 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
     <div id="templateBox"></div>
   </div>
 
+  <div class="tab-content" id="tab-report">
+    <div class="stats">推薦報告產生器：把老師分到四個維度（極度推薦 / 可以選配 / 已經試過或可能會不太喜歡 / 絕對不選），填理由。下方報告池即時預覽，可拖拉調整順序，直接匯出 PDF / 複製 PNG。</div>
+    <div class="toolbar">
+      <input type="text" id="reportSearch" class="search-input" placeholder="搜尋老師名">
+    </div>
+    <div class="filter-bar"><span class="filter-label">標籤：</span><div id="reportTagFilter" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>
+    <div class="filter-bar"><span class="filter-label">分區：</span><div id="reportZoneFilter" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>
+    <div class="stats" id="reportStats"></div>
+    <div class="report-grid" id="reportGrid"></div>
+    <div style="margin-top:22px;padding-top:16px;border-top:2px solid #e7e5e4;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:16px;">📋 報告池（即時預覽・可拖拉排序）</h3>
+        <button class="btn-primary" id="rpPngBtn" onclick="exportReportPNG(this)">📋 複製 PNG</button>
+        <button class="btn-primary" id="rpPdfBtn" style="background:#dc2626;" onclick="exportReportPDF(this)">📄 下載 PDF</button>
+        <span style="font-size:13px;color:#78716c;">拖拉卡片可換順序｜滑過卡片右上 × 可移出池</span>
+      </div>
+      <div id="reportPoolsBox"></div>
+    </div>
+  </div>
+
   <div class="tab-content" id="tab-videos">
     <div class="toolbar">
       <input type="text" id="videoSearch" class="search-input" placeholder="搜尋學員名/筆記">
@@ -493,7 +658,7 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 
 <script>
 // ===== App Meta =====
-var APP_VERSION = '1.6.7';
+var APP_VERSION = '1.9.4';
 console.log('%c ETalking Teacher StatusMap v' + APP_VERSION + ' ', 'background:#2563eb;color:white;padding:4px 8px;border-radius:3px;font-weight:bold;');
 
 // ===== State =====
@@ -519,6 +684,25 @@ var VIDEO_PAGE = {
   levelFilter: 'all',    // 'all' or level string
   search: '',
 };
+
+// 推薦報告頁狀態
+var REPORT_PAGE = {
+  tagFilter: 'all',   // 'all' | 'overall' | 'if_good' | 'none' | 'no_half' | 'never'
+  zoneFilter: 'unassigned',  // 預設只顯示未分區（分完即從上方消失，剩下的=待處理）
+  search: '',
+};
+// 分區定義：極度推薦 / 可以選配 / 已經試過或可能會不太喜歡 / 絕對不選
+var REPORT_ZONES = {
+  top:   { label: '極度推薦', short: '推', color: '#059669', cls: 'z-top' },
+  ok:    { label: '可以選配', short: '配', color: '#d97706', cls: 'z-ok' },
+  tried: { label: '已經試過或可能會不太喜歡', short: '試', color: '#64748b', cls: 'z-tried' },
+  no:    { label: '絕對不選', short: '不', color: '#dc2626', cls: 'z-no' }
+};
+var REPORT_ZONE_ORDER = ['top', 'ok', 'tried', 'no'];
+// 四池排序（GAS meta 同步）：{ top: [names], ok: [], tried: [], no: [] }
+var EXPORT_ORDERS = { top: [], ok: [], tried: [], no: [] };
+// 拖拉狀態
+var RP_DRAG = { name: null, zone: null };
 
 var TAG_DEFS = {
   overall: { label: '整體推薦',     color: '#0284c7', bg: '#e0f2fe', weight: 30 },
@@ -597,6 +781,23 @@ function loadData() {
       feedback: json.feedback || [],
       meta: json.meta || {}
     };
+    // 四池排序初始化 + 對齊修復：
+    // 1) order 裡有但老師已不在該 zone → 移除
+    // 2) 老師有 zone 但不在 order 裡 → 補到尾端
+    var raw = json.exportOrders || {};
+    EXPORT_ORDERS = { top: [], ok: [], tried: [], no: [] };
+    REPORT_ZONE_ORDER.forEach(function(zk) {
+      var arr = Array.isArray(raw[zk]) ? raw[zk] : [];
+      arr.forEach(function(n) {
+        var t = DATA.teachers.list.find(function(x) { return x.name === n; });
+        if (t && t.exportZone === zk) EXPORT_ORDERS[zk].push(n);
+      });
+    });
+    DATA.teachers.list.forEach(function(t) {
+      if (t.exportZone && EXPORT_ORDERS[t.exportZone] && EXPORT_ORDERS[t.exportZone].indexOf(t.name) < 0) {
+        EXPORT_ORDERS[t.exportZone].push(t.name);
+      }
+    });
     buildAll();
   }).catch(function(err) {
     showError('載入失敗：' + err.message);
@@ -641,6 +842,7 @@ function buildAll() {
   buildTeachersTab();
   buildCalendarTab();
   buildRecommendTab();
+  buildReportTab();
   buildVideoTab();
   buildFeedbackTab();
   buildConfigTab();
@@ -2740,6 +2942,705 @@ extraText +
 }
 
 // ===== Feedback tab =====
+// ===== 推薦報告頁 =====
+function buildReportTab() {
+  // search input listener（只綁一次）
+  var searchEl = document.getElementById('reportSearch');
+  if (searchEl && !searchEl._bound) {
+    searchEl.addEventListener('input', function() {
+      REPORT_PAGE.search = searchEl.value.trim().toLowerCase();
+      renderReportGrid();
+    });
+    searchEl._bound = true;
+  }
+
+  // tag 篩選 chips
+  var tF = document.getElementById('reportTagFilter');
+  if (tF) {
+    tF.innerHTML = '';
+    var counts = { all: DATA.teachers.list.length, none: 0 };
+    DATA.teachers.list.forEach(function(t) {
+      if (t.tag) counts[t.tag] = (counts[t.tag] || 0) + 1;
+      else counts.none++;
+    });
+    function tagChip(key, label, count) {
+      var b = document.createElement('button');
+      b.className = 'filter-btn' + (REPORT_PAGE.tagFilter === key ? ' active' : '');
+      b.textContent = label + ' (' + (count || 0) + ')';
+      b.onclick = function() { REPORT_PAGE.tagFilter = key; buildReportTab(); };
+      return b;
+    }
+    tF.appendChild(tagChip('all', '全部', counts.all));
+    tF.appendChild(tagChip('overall', TAG_DEFS.overall.label, counts.overall));
+    tF.appendChild(tagChip('if_good', TAG_DEFS.if_good.label, counts.if_good));
+    tF.appendChild(tagChip('none', '平凡', counts.none));
+    tF.appendChild(tagChip('no_half', TAG_DEFS.no_half.label, counts.no_half));
+    tF.appendChild(tagChip('never', TAG_DEFS.never.label, counts.never));
+  }
+
+  // 分區篩選 chips
+  renderReportZoneChips();
+
+  renderReportGrid();
+  renderReportPools();
+}
+
+function renderReportZoneChips() {
+  var zF = document.getElementById('reportZoneFilter');
+  if (!zF) return;
+  zF.innerHTML = '';
+  var zCounts = { all: DATA.teachers.list.length, top: 0, ok: 0, tried: 0, no: 0, unassigned: 0 };
+  DATA.teachers.list.forEach(function(t) {
+    if (t.exportZone && zCounts[t.exportZone] !== undefined) zCounts[t.exportZone]++;
+    else zCounts.unassigned++;
+  });
+  function zoneChip(key, label, count) {
+    var b = document.createElement('button');
+    b.className = 'filter-btn' + (REPORT_PAGE.zoneFilter === key ? ' active' : '');
+    b.textContent = label + ' (' + count + ')';
+    b.onclick = function() { REPORT_PAGE.zoneFilter = key; buildReportTab(); };
+    return b;
+  }
+  zF.appendChild(zoneChip('all', '全部', zCounts.all));
+  zF.appendChild(zoneChip('top', REPORT_ZONES.top.label, zCounts.top));
+  zF.appendChild(zoneChip('ok', REPORT_ZONES.ok.label, zCounts.ok));
+  zF.appendChild(zoneChip('tried', REPORT_ZONES.tried.label, zCounts.tried));
+  zF.appendChild(zoneChip('no', REPORT_ZONES.no.label, zCounts.no));
+  zF.appendChild(zoneChip('unassigned', '未分區', zCounts.unassigned));
+}
+
+function renderReportGrid() {
+  var grid = document.getElementById('reportGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  var list = DATA.teachers.list.filter(cardMatchesReportFilter);
+
+  list.forEach(function(t) {
+    grid.appendChild(buildReportCard(t));
+  });
+
+  refreshReportStats();
+}
+
+function buildReportCard(t) {
+  var card = document.createElement('div');
+  card.className = 'report-card';
+
+  // 照片區 + 右上角分區按鈕
+  var photoWrap = document.createElement('div');
+  photoWrap.className = 'report-card-photo-wrap';
+  if (t.photoData) {
+    var img = document.createElement('img'); img.src = t.photoData; img.loading = 'lazy';
+    photoWrap.appendChild(img);
+  } else if (t.photoKey) {
+    var img2 = document.createElement('img'); img2.src = buildPhotoUrl(t.photoKey); img2.loading = 'lazy';
+    img2.onerror = function() {
+      img2.remove();
+      var ph = document.createElement('div'); ph.className = 'report-card-photo-ph';
+      ph.textContent = (t.name || '?').charAt(0).toUpperCase();
+      photoWrap.insertBefore(ph, photoWrap.firstChild);
+    };
+    photoWrap.appendChild(img2);
+  } else {
+    var ph = document.createElement('div'); ph.className = 'report-card-photo-ph';
+    ph.textContent = (t.name || '?').charAt(0).toUpperCase();
+    photoWrap.appendChild(ph);
+  }
+
+  // 三個分區圓鈕
+  var btns = document.createElement('div');
+  btns.className = 'report-zone-btns';
+  REPORT_ZONE_ORDER.forEach(function(zk) {
+    var z = REPORT_ZONES[zk];
+    var b = document.createElement('button');
+    b.className = 'report-zone-btn ' + z.cls + (t.exportZone === zk ? ' active' : '');
+    b.dataset.zone = zk;
+    b.textContent = z.short;
+    b.title = z.label + (t.exportZone === zk ? '（目前，點擊取消）' : '');
+    b.onclick = function(ev) {
+      ev.stopPropagation();
+      setExportZone(t, t.exportZone === zk ? '' : zk, card);
+    };
+    btns.appendChild(b);
+  });
+  photoWrap.appendChild(btns);
+  card.appendChild(photoWrap);
+
+  // 內容
+  var body = document.createElement('div');
+  body.className = 'report-card-body';
+
+  var nameEl = document.createElement('div');
+  nameEl.className = 'report-card-name';
+  nameEl.textContent = t.name;
+  body.appendChild(nameEl);
+
+  // 分區標籤
+  if (t.exportZone && REPORT_ZONES[t.exportZone]) {
+    var zl = document.createElement('span');
+    zl.className = 'report-card-zone-label';
+    zl.textContent = REPORT_ZONES[t.exportZone].label;
+    zl.style.background = REPORT_ZONES[t.exportZone].color;
+    body.appendChild(zl);
+  }
+
+  // tag chip
+  var tagEl = document.createElement('span');
+  tagEl.className = 'card-tag';
+  if (t.tag && TAG_DEFS[t.tag]) {
+    tagEl.textContent = TAG_DEFS[t.tag].label;
+    tagEl.style.background = TAG_DEFS[t.tag].bg;
+    tagEl.style.color = TAG_DEFS[t.tag].color;
+  } else {
+    tagEl.textContent = '平凡';
+    tagEl.style.background = '#f3f4f6';
+    tagEl.style.color = '#6b7280';
+  }
+  tagEl.style.alignSelf = 'flex-start';
+  body.appendChild(tagEl);
+
+  // 備註（唯讀顯示）
+  if (t.note) {
+    var noteEl = document.createElement('div');
+    noteEl.className = 'card-note';
+    noteEl.textContent = t.note;
+    body.appendChild(noteEl);
+  }
+
+  // 理由編輯（預設 = 標籤 + 備註）
+  var reasonLabel = document.createElement('div');
+  reasonLabel.style.cssText = 'font-size:13px;color:#78716c;margin-top:2px;';
+  reasonLabel.textContent = '理由（呈現在報告上）：';
+  body.appendChild(reasonLabel);
+
+  var ta = document.createElement('textarea');
+  ta.className = 'report-reason-ta';
+  var defaultReason = buildDefaultReason(t);
+  ta.value = t.exportReason || defaultReason;
+  ta.addEventListener('click', function(ev) { ev.stopPropagation(); });
+  function autoR() { ta.style.height = 'auto'; ta.style.height = Math.max(64, ta.scrollHeight + 2) + 'px'; }
+  ta.addEventListener('input', autoR);
+  setTimeout(autoR, 0);
+  body.appendChild(ta);
+
+  var btnRow = document.createElement('div');
+  btnRow.className = 'report-reason-btns';
+  var saveBtn = document.createElement('button');
+  saveBtn.textContent = '儲存理由';
+  saveBtn.style.cssText = 'padding:3px 10px;font-size:13px;background:#2563eb;color:white;border:none;border-radius:3px;cursor:pointer;';
+  var status = document.createElement('span');
+  status.style.cssText = 'font-size:13px;color:#78716c;';
+  saveBtn.onclick = function() {
+    saveBtn.disabled = true; status.textContent = '儲存中…'; status.style.color = '#78716c';
+    postAction('updateTeacher', { name: t.name, exportReason: ta.value })
+      .then(function() {
+        t.exportReason = ta.value;
+        var inList = DATA.teachers.list.find(function(x) { return x.name === t.name; });
+        if (inList) inList.exportReason = ta.value;
+        status.textContent = '✓'; status.style.color = '#059669';
+        setTimeout(function() { status.textContent = ''; saveBtn.disabled = false; }, 1500);
+      })
+      .catch(function(err) {
+        status.textContent = '失敗：' + err.message; status.style.color = '#dc2626';
+        saveBtn.disabled = false;
+      });
+  };
+  btnRow.appendChild(saveBtn);
+
+  var resetBtn = document.createElement('button');
+  resetBtn.textContent = '↺ 重置';
+  resetBtn.title = '回到「標籤+備註」預設';
+  resetBtn.style.cssText = 'padding:3px 8px;font-size:13px;background:white;color:#57534e;border:1px solid #d6d3d1;border-radius:3px;cursor:pointer;';
+  resetBtn.onclick = function() {
+    ta.value = buildDefaultReason(t);
+    autoR();
+  };
+  btnRow.appendChild(resetBtn);
+  btnRow.appendChild(status);
+  body.appendChild(btnRow);
+
+  card.appendChild(body);
+  return card;
+}
+
+// 預設理由 = 標籤 + 備註
+function buildDefaultReason(t) {
+  var tagLabel = (t.tag && TAG_DEFS[t.tag]) ? TAG_DEFS[t.tag].label : '平凡';
+  var parts = [tagLabel];
+  if (t.note && t.note.trim()) parts.push(t.note.trim());
+  return parts.join('｜');
+}
+
+// 設定分區並存 GAS（in-place 更新，避免整頁重繪丟失其他卡片未儲存的理由）
+// 判斷老師是否符合目前上方選擇區的篩選
+function cardMatchesReportFilter(t) {
+  if (REPORT_PAGE.tagFilter !== 'all') {
+    var tk = t.tag || 'none';
+    if (tk !== REPORT_PAGE.tagFilter) return false;
+  }
+  if (REPORT_PAGE.zoneFilter !== 'all') {
+    if (REPORT_PAGE.zoneFilter === 'unassigned') {
+      if (t.exportZone && REPORT_ZONES[t.exportZone]) return false;
+    } else if ((t.exportZone || 'unassigned') !== REPORT_PAGE.zoneFilter) return false;
+  }
+  if (REPORT_PAGE.search && t.name.toLowerCase().indexOf(REPORT_PAGE.search) < 0) return false;
+  return true;
+}
+
+// 更新上方 stats（不重繪 grid）
+function refreshReportStats() {
+  var statsEl = document.getElementById('reportStats');
+  if (!statsEl) return;
+  var grid = document.getElementById('reportGrid');
+  var showing = grid ? grid.children.length : 0;
+  var assignedTotal = DATA.teachers.list.filter(function(t) { return t.exportZone && REPORT_ZONES[t.exportZone]; }).length;
+  var unassignedTotal = DATA.teachers.list.length - assignedTotal;
+  statsEl.textContent = '顯示 ' + showing + ' 位｜已分區 ' + assignedTotal + '｜未分區 ' + unassignedTotal + '（分完的老師會從上方消失，落入下方報告池）';
+}
+
+function setExportZone(t, zone, cardEl) {
+  var prev = t.exportZone;
+  var prevOrders = JSON.parse(JSON.stringify(EXPORT_ORDERS));
+  t.exportZone = zone;
+  var inList = DATA.teachers.list.find(function(x) { return x.name === t.name; });
+  if (inList) inList.exportZone = zone;
+
+  // 維護四池排序：從所有池移除，加到新池尾端
+  REPORT_ZONE_ORDER.forEach(function(zk) {
+    EXPORT_ORDERS[zk] = EXPORT_ORDERS[zk].filter(function(n) { return n !== t.name; });
+  });
+  if (zone && EXPORT_ORDERS[zone]) EXPORT_ORDERS[zone].push(t.name);
+
+  // 卡片處理：不符篩選 → 從上方移除（分完消失的直覺）；符合 → in-place 更新
+  if (cardEl) {
+    if (!cardMatchesReportFilter(t)) {
+      cardEl.remove();
+    } else {
+      updateReportCardZoneUI(cardEl, t);
+    }
+  }
+  // 更新分區篩選計數 + 上方 stats（不重繪 grid）
+  renderReportZoneChips();
+  refreshReportStats();
+  // 即時刷新四池預覽
+  renderReportPools();
+
+  Promise.all([
+    postAction('updateTeacher', { name: t.name, exportZone: zone }),
+    postAction('updateExportOrder', { orders: EXPORT_ORDERS })
+  ]).catch(function(err) {
+      // 失敗回滾
+      t.exportZone = prev;
+      if (inList) inList.exportZone = prev;
+      EXPORT_ORDERS = prevOrders;
+      renderReportZoneChips();
+      refreshReportStats();
+      renderReportPools();
+      renderReportGrid(); // 回滾時整體重繪（卡片可能已被移除）
+      alert('分區儲存失敗：' + err.message);
+    });
+}
+
+// in-place 更新卡片的分區按鈕 + 標籤
+function updateReportCardZoneUI(cardEl, t) {
+  // 按鈕 active 狀態
+  var btns = cardEl.querySelectorAll('.report-zone-btn');
+  btns.forEach(function(b) {
+    var zk = b.dataset.zone;
+    var isActive = t.exportZone === zk;
+    b.classList.toggle('active', isActive);
+    b.title = REPORT_ZONES[zk].label + (isActive ? '（目前，點擊取消）' : '');
+  });
+  // zone label
+  var existing = cardEl.querySelector('.report-card-zone-label');
+  if (existing) existing.remove();
+  if (t.exportZone && REPORT_ZONES[t.exportZone]) {
+    var zl = document.createElement('span');
+    zl.className = 'report-card-zone-label';
+    zl.textContent = REPORT_ZONES[t.exportZone].label;
+    zl.style.background = REPORT_ZONES[t.exportZone].color;
+    var nameEl = cardEl.querySelector('.report-card-name');
+    if (nameEl && nameEl.parentNode) {
+      nameEl.parentNode.insertBefore(zl, nameEl.nextSibling);
+    }
+  }
+}
+
+// ===== 報告池（常駐預覽 + 拖拉排序 + 匯出） =====
+function renderReportPools() {
+  var box = document.getElementById('reportPoolsBox');
+  if (!box) return;
+  box.innerHTML = '';
+
+  // 依 EXPORT_ORDERS 取每池老師（保序）
+  function poolTeachers(zk) {
+    return EXPORT_ORDERS[zk]
+      .map(function(n) { return DATA.teachers.list.find(function(x) { return x.name === n; }); })
+      .filter(function(t) { return t && t.exportZone === zk; });
+  }
+
+  var total = REPORT_ZONE_ORDER.reduce(function(acc, zk) { return acc + poolTeachers(zk).length; }, 0);
+
+  // 匯出容器
+  var preview = document.createElement('div');
+  preview.className = 'report-preview';
+  preview.id = 'reportPreviewContent';
+
+  var title = document.createElement('div');
+  title.className = 'rp-title';
+  title.textContent = 'ETalking 老師推薦總表';
+  preview.appendChild(title);
+
+  var sub = document.createElement('div');
+  sub.className = 'rp-sub';
+  sub.textContent = '製表日期：' + new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) + '　共 ' + total + ' 位老師';
+  preview.appendChild(sub);
+
+  // 註記行（匯出時一併帶到）
+  var noteLine = document.createElement('div');
+  noteLine.className = 'rp-note-line';
+  noteLine.textContent = '【有幾個沒有帶到的老師, 表示普普通通】';
+  preview.appendChild(noteLine);
+
+  if (total === 0) {
+    var emptyMsg = document.createElement('div');
+    emptyMsg.style.cssText = 'padding:20px;text-align:center;color:#a8a29e;font-size:14px;';
+    emptyMsg.textContent = '尚未有老師被分區。點上方卡片照片右上角的圓鈕（推/配/試/不）即可加入報告池。';
+    preview.appendChild(emptyMsg);
+    box.appendChild(preview);
+    return;
+  }
+
+  REPORT_ZONE_ORDER.forEach(function(zk) {
+    var members = poolTeachers(zk);
+    var z = REPORT_ZONES[zk];
+
+    var zoneEl = document.createElement('div');
+    zoneEl.className = 'rp-zone';
+
+    var head = document.createElement('div');
+    head.className = 'rp-zone-head ' + z.cls;
+    head.textContent = z.label + '（' + members.length + ' 位）';
+    zoneEl.appendChild(head);
+
+    if (!members.length) {
+      zoneEl.classList.add('rp-zone-empty');
+      var pe = document.createElement('div');
+      pe.className = 'rp-pool-empty';
+      pe.textContent = '（此池尚無老師）';
+      zoneEl.appendChild(pe);
+      preview.appendChild(zoneEl);
+      return;
+    }
+
+    var table = document.createElement('div');
+    table.className = 'rp-table';
+    table.dataset.zone = zk;
+
+    members.forEach(function(t, mi) {
+      table.appendChild(buildPoolCell(t, zk, mi));
+    });
+
+    // 補滿最後一列的空格（保持格線完整）
+    var remainder = members.length % 4;
+    if (remainder !== 0) {
+      for (var i = 0; i < 4 - remainder; i++) {
+        var empty = document.createElement('div');
+        empty.className = 'rp-cell rp-empty-cell';
+        // 空格也能當 drop 目標（丟到列尾）
+        bindPoolDropTarget(empty, zk, members.length);
+        table.appendChild(empty);
+      }
+    }
+
+    zoneEl.appendChild(table);
+    preview.appendChild(zoneEl);
+  });
+
+  box.appendChild(preview);
+}
+
+// 池內單卡（照片原比例格寬、順序號、× 移除、可拖拉）
+function buildPoolCell(t, zk, index) {
+  var cell = document.createElement('div');
+  cell.className = 'rp-cell';
+  cell.draggable = true;
+  cell.dataset.name = t.name;
+  cell.dataset.zone = zk;
+  cell.dataset.index = index;
+
+  // 照片：div + background-image cover（格子一致、比例正常，html2canvas 匯出不變形）
+  if (t.photoData) {
+    var photoDiv = document.createElement('div');
+    photoDiv.className = 'rp-photo';
+    photoDiv.style.backgroundImage = 'url(' + t.photoData + ')';
+    cell.appendChild(photoDiv);
+  } else {
+    var ph = document.createElement('div');
+    ph.className = 'rp-ph';
+    ph.textContent = (t.name || '?').charAt(0).toUpperCase();
+    cell.appendChild(ph);
+  }
+
+  // 順序號
+  var order = document.createElement('div');
+  order.className = 'rp-order';
+  order.textContent = index + 1;
+  cell.appendChild(order);
+
+  // × 移除（hover 顯示；匯出時 opacity 0 不會被拍到）
+  var rm = document.createElement('button');
+  rm.className = 'rp-remove';
+  rm.textContent = '×';
+  rm.title = '從池中移除（恢復未分區）';
+  rm.onclick = function(ev) {
+    ev.stopPropagation();
+    setExportZone(t, '', null);
+    // 恢復未分區後若符合上方篩選 → 插回 grid 尾端（不整繪，保護其他卡片未存的理由）
+    if (cardMatchesReportFilter(t)) {
+      var grid = document.getElementById('reportGrid');
+      if (grid) grid.appendChild(buildReportCard(t));
+      refreshReportStats();
+    }
+  };
+  cell.appendChild(rm);
+
+  // 內文
+  var bodyEl = document.createElement('div');
+  bodyEl.className = 'rp-body';
+  var nm = document.createElement('div'); nm.className = 'rp-name';
+  nm.textContent = t.name;
+  bodyEl.appendChild(nm);
+
+  // 理由：直接 inline 編輯（點了就改，離開自動存）
+  var rs = document.createElement('div');
+  rs.className = 'rp-reason';
+  rs.contentEditable = 'true';
+  rs.spellcheck = false;
+  var displayReason = t.exportReason || buildDefaultReason(t);
+  rs.textContent = displayReason;
+  rs.title = '點擊直接編輯評語，點外面自動儲存';
+
+  // 編輯時暫停整卡拖拉（避免選字觸發 drag）
+  rs.addEventListener('mousedown', function(ev) {
+    ev.stopPropagation();
+    cell.draggable = false;
+  });
+  rs.addEventListener('focus', function() {
+    cell.draggable = false;
+    rs.classList.add('rp-reason-editing');
+  });
+  rs.addEventListener('blur', function() {
+    cell.draggable = true;
+    rs.classList.remove('rp-reason-editing');
+    var newText = rs.textContent.trim();
+    var origText = displayReason.trim();
+    if (newText === origText) return; // 沒變不存
+
+    postAction('updateTeacher', { name: t.name, exportReason: newText })
+      .then(function() {
+        t.exportReason = newText;
+        var inList = DATA.teachers.list.find(function(x) { return x.name === t.name; });
+        if (inList) inList.exportReason = newText;
+        displayReason = newText || buildDefaultReason(t);
+        // 成功視覺：綠框閃一下
+        rs.classList.add('rp-reason-saved');
+        setTimeout(function() { rs.classList.remove('rp-reason-saved'); }, 900);
+      })
+      .catch(function(err) {
+        // 失敗還原
+        rs.textContent = displayReason;
+        alert('評語儲存失敗：' + err.message);
+      });
+  });
+  // Enter = 完成編輯（blur），Shift+Enter = 換行
+  rs.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+      ev.preventDefault();
+      rs.blur();
+    }
+  });
+
+  bodyEl.appendChild(rs);
+  cell.appendChild(bodyEl);
+
+  // 拖拉
+  cell.addEventListener('dragstart', function(ev) {
+    RP_DRAG.name = t.name;
+    RP_DRAG.zone = zk;
+    cell.classList.add('rp-dragging');
+    ev.dataTransfer.effectAllowed = 'move';
+    try { ev.dataTransfer.setData('text/plain', t.name); } catch (e) {}
+  });
+  cell.addEventListener('dragend', function() {
+    RP_DRAG.name = null; RP_DRAG.zone = null;
+    cell.classList.remove('rp-dragging');
+    document.querySelectorAll('.rp-dragover').forEach(function(el) { el.classList.remove('rp-dragover'); });
+  });
+  bindPoolDropTarget(cell, zk, index);
+
+  return cell;
+}
+
+// 綁定 drop 目標：只接受「同池」的拖拉（跨池請用 × 移除再重選）
+function bindPoolDropTarget(el, zk, index) {
+  el.addEventListener('dragover', function(ev) {
+    if (!RP_DRAG.name || RP_DRAG.zone !== zk) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = 'move';
+    el.classList.add('rp-dragover');
+  });
+  el.addEventListener('dragleave', function() {
+    el.classList.remove('rp-dragover');
+  });
+  el.addEventListener('drop', function(ev) {
+    ev.preventDefault();
+    el.classList.remove('rp-dragover');
+    if (!RP_DRAG.name || RP_DRAG.zone !== zk) return;
+    var dragName = RP_DRAG.name;
+    if (el.dataset.name === dragName) return; // 拖到自己
+
+    var arr = EXPORT_ORDERS[zk];
+    var from = arr.indexOf(dragName);
+    if (from < 0) return;
+    arr.splice(from, 1);
+    // 目標位置：插到 index 前（若原本在前面移除後 index 減 1 已由 splice 處理天然對齊）
+    var to = Math.min(index, arr.length);
+    arr.splice(to, 0, dragName);
+
+    renderReportPools();
+    saveExportOrdersDebounced();
+  });
+}
+
+// 排序儲存（debounce 800ms，連拖多次只存一次）
+var _ordersSaveTimer = null;
+function saveExportOrdersDebounced() {
+  if (_ordersSaveTimer) clearTimeout(_ordersSaveTimer);
+  _ordersSaveTimer = setTimeout(function() {
+    postAction('updateExportOrder', { orders: EXPORT_ORDERS })
+      .catch(function(err) {
+        showError('排序儲存失敗：' + err.message);
+      });
+  }, 800);
+}
+
+// 動態載入外部庫
+function loadScriptOnce(src) {
+  return new Promise(function(resolve, reject) {
+    if (document.querySelector('script[data-src="' + src + '"]')) { resolve(); return; }
+    var s = document.createElement('script');
+    s.src = src;
+    s.dataset.src = src;
+    s.onload = function() { resolve(); };
+    s.onerror = function() { reject(new Error('載入失敗：' + src)); };
+    document.head.appendChild(s);
+  });
+}
+
+function ensureHtml2Canvas() {
+  if (window.html2canvas) return Promise.resolve();
+  return loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+}
+function ensureJsPDF() {
+  if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
+  return loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+}
+
+function captureReportCanvas() {
+  var el = document.getElementById('reportPreviewContent');
+  if (!el) return Promise.reject(new Error('找不到預覽內容'));
+  return ensureHtml2Canvas().then(function() {
+    el.classList.add('exporting');
+    return window.html2canvas(el, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+    }).then(function(canvas) {
+      el.classList.remove('exporting');
+      return canvas;
+    }).catch(function(err) {
+      el.classList.remove('exporting');
+      throw err;
+    });
+  });
+}
+
+function exportReportPNG(btn) {
+  var orig = btn.textContent;
+  btn.disabled = true; btn.textContent = '產生中…';
+  captureReportCanvas()
+    .then(function(canvas) {
+      return new Promise(function(resolve, reject) {
+        canvas.toBlob(function(blob) {
+          if (!blob) { reject(new Error('canvas 轉換失敗')); return; }
+          // 優先剪貼簿；不支援就 fallback 下載
+          if (navigator.clipboard && window.ClipboardItem) {
+            navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+              .then(function() { resolve('copied'); })
+              .catch(function() { downloadBlob(blob, reportFileName('png')); resolve('downloaded'); });
+          } else {
+            downloadBlob(blob, reportFileName('png'));
+            resolve('downloaded');
+          }
+        }, 'image/png');
+      });
+    })
+    .then(function(mode) {
+      btn.textContent = mode === 'copied' ? '✓ 已複製到剪貼簿' : '✓ 已下載 PNG';
+      setTimeout(function() { btn.textContent = orig; btn.disabled = false; }, 2000);
+    })
+    .catch(function(err) {
+      alert('PNG 匯出失敗：' + err.message);
+      btn.textContent = orig; btn.disabled = false;
+    });
+}
+
+function exportReportPDF(btn) {
+  var orig = btn.textContent;
+  btn.disabled = true; btn.textContent = '產生中…';
+  Promise.all([captureReportCanvas(), ensureJsPDF()])
+    .then(function(results) {
+      var canvas = results[0];
+      var jsPDF = window.jspdf.jsPDF;
+      // 一整頁式：PDF 頁面尺寸 = canvas 尺寸（canvas 是 2x scale，除回 2 讓 PDF 標示尺寸合理）
+      var pageW = Math.round(canvas.width / 2);
+      var pageH = Math.round(canvas.height / 2);
+      var pdf = new jsPDF({
+        orientation: pageW > pageH ? 'landscape' : 'portrait',
+        unit: 'px',
+        format: [pageW, pageH],
+        hotfixes: ['px_scaling']
+      });
+      // 整張 canvas 填滿單一頁（不分頁、不切割）
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pageW, pageH);
+      pdf.save(reportFileName('pdf'));
+      btn.textContent = '✓ 已下載 PDF';
+      setTimeout(function() { btn.textContent = orig; btn.disabled = false; }, 2000);
+    })
+    .catch(function(err) {
+      alert('PDF 匯出失敗：' + err.message);
+      btn.textContent = orig; btn.disabled = false;
+    });
+}
+
+function reportFileName(ext) {
+  var d = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  return 'ETalking-老師推薦總表-' + d + '.' + ext;
+}
+
+function downloadBlob(blob, filename) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+}
+
 // ===== 影片頁 =====
 function buildVideoTab() {
   // 套用 search input + filter button listener（只設一次）
