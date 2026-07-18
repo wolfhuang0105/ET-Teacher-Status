@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ETalking Teacher StatusMap v1.9.4</title>
+<title>ETalking Teacher StatusMap v1.11.0</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f5f5f4; color: #1f2937; font-size: 16px; }
@@ -517,12 +517,67 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 .card-sched-wrap .sched-table th, .card-sched-wrap .sched-table td { padding: 2px 4px; }
 .sched-table td.weekend-row.has { background: #bae6fd; }
 .timeslots-src { font-family: monospace; font-size: 14px; color: #78716c; background: #fafaf9; padding: 8px; border-radius: 4px; line-height: 1.6; word-break: break-all; max-height: 120px; overflow: auto; }
+
+/* ===== v1.10 日期級班表（datedSlots）===== */
+.card-dated {
+  margin-top: 6px; padding: 6px 8px;
+  background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 4px;
+}
+.card-dated-title {
+  font-size: 13px; color: #0369a1; font-weight: 600; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 4px;
+}
+.dated-row { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 2px; font-size: 13px; }
+.dated-row .d-label {
+  flex-shrink: 0; width: 62px; font-family: monospace; font-weight: 600; color: #1f2937;
+}
+.dated-row .d-label.weekend { color: #b91c1c; }
+.dated-row .d-times { display: flex; flex-wrap: wrap; gap: 3px; flex: 1; min-width: 0; }
+.dated-chip {
+  background: #ffffff; border: 1px solid #7dd3fc; border-radius: 3px;
+  padding: 0 5px; font-size: 12px; color: #0c4a6e; font-family: monospace; line-height: 1.5;
+}
+.dated-chip.today-chip { background: #fef3c7; border-color: #fbbf24; color: #92400e; }
+/* v1.11：已被訂走（保留但刪除線）與 NEW（本輪新收錄/釋出） */
+.dated-chip.taken {
+  background: #f5f5f4; border-color: #d6d3d1; color: #a8a29e;
+  text-decoration: line-through; opacity: 0.7;
+}
+.dated-chip.new {
+  background: #dcfce7; border-color: #4ade80; color: #166534; font-weight: 700;
+}
+.dated-legend {
+  font-size: 12px; color: #78716c; margin: 4px 0 8px;
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+}
+.new-total-badge {
+  display: inline-block; background: #dcfce7; color: #166534;
+  border: 1px solid #4ade80; border-radius: 10px; padding: 1px 8px;
+  font-size: 12px; font-weight: 600;
+}
+.dated-more {
+  font-size: 12px; color: #0369a1; cursor: pointer; margin-top: 2px;
+  user-select: none; text-decoration: underline; text-underline-offset: 2px;
+}
+.dated-more:hover { color: #0c4a6e; }
+.card-dated-empty {
+  margin-top: 6px; padding: 5px 8px; font-size: 13px; border-radius: 4px;
+  background: #fef3c7; border: 1px solid #fde68a; color: #92400e;
+}
+.card-dated-none {
+  margin-top: 6px; padding: 5px 8px; font-size: 13px; border-radius: 4px;
+  background: #f5f5f4; border: 1px dashed #d6d3d1; color: #a8a29e;
+}
+/* modal 內的完整版 */
+.modal-dated .dated-row { font-size: 14px; margin-bottom: 3px; }
+.modal-dated .dated-row .d-label { width: 92px; }
+.modal-dated .dated-chip { font-size: 13px; padding: 1px 6px; }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>ETalking Teacher StatusMap <span style="font-size:13px;opacity:0.7;font-weight:400;margin-left:6px;">v1.9.4</span></h1>
+  <h1>ETalking Teacher StatusMap <span style="font-size:13px;opacity:0.7;font-weight:400;margin-left:6px;">v1.11.0</span></h1>
   <span class="meta" id="meta"></span>
 </div>
 
@@ -556,6 +611,7 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
     </div>
     <div class="filter-bar"><span class="filter-label">類別：</span><div id="tagFilter" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>
     <div class="filter-bar"><span class="filter-label">影片：</span><div id="videoFilter" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>
+    <div class="filter-bar"><span class="filter-label">開課：</span><div id="datedFilterBar" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>
     <div class="stats" id="stats"></div>
     <div class="grid" id="grid"></div>
   </div>
@@ -658,7 +714,11 @@ body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei
 
 <script>
 // ===== App Meta =====
-var APP_VERSION = '1.9.4';
+var APP_VERSION = '1.11.0';
+// v1.11.0 聯集制（爬蟲 v2.25+ / GAS v1.7+）：
+//   datedSlots = 老師的「開課班表」聯集（首見即錄、只增不減、過期滾出）
+//   takenSlots = 重爬確認「已被訂走」→ 刪除線顯示（不刪資料）
+//   newSlots   = 最新爬取日首見/重新釋出 → NEW 綠色高亮（time is everything）
 console.log('%c ETalking Teacher StatusMap v' + APP_VERSION + ' ', 'background:#2563eb;color:white;padding:4px 8px;border-radius:3px;font-weight:bold;');
 
 // ===== State =====
@@ -666,6 +726,7 @@ var CONFIG_KEY = 'etk_gas_config';
 var DATA = { teachers: { list: [], tagOrder: [], lastUpload: null }, videos: [], feedback: [] };
 var activeFilter = 'all';
 var videoFilter = 'all'; // all / hasVideo / noVideo
+var datedFilter = 'all'; // all / hasNew（本輪有新開課）
 var searchQuery = '';
 
 // 老師篩選（日曆 ↔ 推薦引擎共用）
@@ -833,6 +894,27 @@ function buildAll() {
   }
   if (meta.crawlTeacherCount) parts.push(meta.crawlTeacherCount + ' 位老師');
   if (meta.crawlTimeslotCount) parts.push(meta.crawlTimeslotCount + ' 時段');
+  // 日期級資料涵蓋範圍（meta.dateCrawledAt = {date: 最後爬取時間}）
+  if (meta.dateCrawledAt) {
+    try {
+      var dca = JSON.parse(meta.dateCrawledAt);
+      var today = todayStrTW();
+      var covered = Object.keys(dca).filter(function(d) { return d >= today; }).sort();
+      if (covered.length) {
+        var covLabel = covered[0].slice(5).replace('-', '/') + '~' + covered[covered.length - 1].slice(5).replace('-', '/');
+        parts.push('📅 日期級涵蓋 ' + covered.length + ' 天 (' + covLabel + ')');
+      }
+    } catch (e) {}
+  }
+  // v1.11：本輪（最新爬取日）新收錄/釋出總數 —— time is everything
+  var totalNew = 0, teachersWithNew = 0;
+  DATA.teachers.list.forEach(function(t) {
+    var n = (t.newSlots || []).length;
+    if (n > 0) { totalNew += n; teachersWithNew++; }
+  });
+  if (totalNew > 0) {
+    parts.push('🆕 本輪新增 ' + totalNew + ' 筆開課（' + teachersWithNew + ' 位老師）');
+  }
   if (DATA.teachers.lastUpload) {
     var ul = new Date(DATA.teachers.lastUpload);
     var fmt2 = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -897,6 +979,29 @@ function buildTeachersTab() {
     vFilterEl.appendChild(chip);
   });
 
+  // v1.11：開課動態篩選（🆕 本輪有新開課 —— time is everything）
+  var dFilterEl = document.getElementById('datedFilterBar');
+  if (dFilterEl) {
+    dFilterEl.innerHTML = '';
+    var hasNewCount = DATA.teachers.list.filter(function(t) { return (t.newSlots || []).length > 0; }).length;
+    var dFilters = [
+      { id: 'all', label: '全部' },
+      { id: 'hasNew', label: '🆕 本輪有新開課 (' + hasNewCount + ')' }
+    ];
+    dFilters.forEach(function(f) {
+      var chip = document.createElement('span');
+      chip.className = 'tag-chip' + (f.id === datedFilter ? ' active' : '');
+      chip.textContent = f.label;
+      chip.addEventListener('click', function() {
+        datedFilter = f.id;
+        dFilterEl.querySelectorAll('.tag-chip').forEach(function(c) { c.classList.remove('active'); });
+        chip.classList.add('active');
+        renderTeachers();
+      });
+      dFilterEl.appendChild(chip);
+    });
+  }
+
   document.getElementById('search').oninput = function(e) {
     searchQuery = e.target.value.trim().toLowerCase();
     renderTeachers();
@@ -922,6 +1027,7 @@ function renderTeachers() {
       if (videoFilter === 'hasVideo' && !hasVid) return false;
       if (videoFilter === 'noVideo' && hasVid) return false;
     }
+    if (datedFilter === 'hasNew' && !((t.newSlots || []).length > 0)) return false;
     return true;
   });
   stats.textContent = '顯示 ' + list.length + ' / ' + DATA.teachers.list.length + ' 位老師';
@@ -931,6 +1037,143 @@ function renderTeachers() {
 
 function buildPhotoUrl(photoKey) {
   return 'https://member.etalking.com.tw/_next/image?url=' + encodeURIComponent('https://www.etalkingonline.com/imgs/consultant/' + photoKey) + '&w=384&q=75';
+}
+
+// ===== v1.10 日期級班表（datedSlots）工具 =====
+var WD_CHARS = ['日', '一', '二', '三', '四', '五', '六'];
+
+// 'yyyy-mm-dd' → 星期字（用 (y,m,d) 建構，避免 UTC 解析位移）
+function weekdayOfDateStr(dateStr) {
+  var p = String(dateStr).split('-');
+  if (p.length !== 3) return null;
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  return isNaN(d.getTime()) ? null : WD_CHARS[d.getDay()];
+}
+
+function todayStrTW() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+
+function parseDatedSlotStr(s) {
+  var m = String(s).match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})~(\d{1,2}:\d{2})$/);
+  if (!m) return null;
+  return { date: m[1], start: m[2], end: m[3], weekday: weekdayOfDateStr(m[1]) };
+}
+
+// datedSlots → [{date, weekday, times:[{start,end}]}]（過期日剔除、依日期排序）
+function groupDatedByDate(datedSlots) {
+  var today = todayStrTW();
+  var byDate = {};
+  (datedSlots || []).forEach(function(ds) {
+    var p = parseDatedSlotStr(ds);
+    if (!p || p.date < today) return;
+    if (!byDate[p.date]) byDate[p.date] = [];
+    byDate[p.date].push({ start: p.start, end: p.end });
+  });
+  return Object.keys(byDate).sort().map(function(date) {
+    return {
+      date: date,
+      weekday: weekdayOfDateStr(date),
+      times: byDate[date].sort(function(a, b) { return a.start < b.start ? -1 : 1; })
+    };
+  });
+}
+
+function fmtDatedLabel(g) {
+  return g.date.slice(5).replace('-', '/') + '(' + g.weekday + ')';
+}
+
+// 老師的 slot 狀態集合（v1.11：taken=已被訂走、fresh=NEW）
+function slotStateSets(t) {
+  return {
+    taken: new Set(t.takenSlots || []),
+    fresh: new Set(t.newSlots || []),
+  };
+}
+
+// 單列：日期 label + 時間 chips（compact=只顯示起始時間；完整範圍放 title）
+// states = slotStateSets(t)：正常 / .taken 刪除線 / .new 綠色
+function buildDatedRow(g, compact, states) {
+  var today = todayStrTW();
+  var row = document.createElement('div'); row.className = 'dated-row';
+  var lbl = document.createElement('span');
+  lbl.className = 'd-label' + ((g.weekday === '六' || g.weekday === '日') ? ' weekend' : '');
+  lbl.textContent = fmtDatedLabel(g);
+  row.appendChild(lbl);
+  var times = document.createElement('span'); times.className = 'd-times';
+  g.times.forEach(function(t) {
+    var full = g.date + ' ' + t.start + '~' + t.end;
+    var chip = document.createElement('span');
+    var cls = 'dated-chip';
+    var suffix = '';
+    if (states && states.taken.has(full)) { cls += ' taken'; suffix = '（已被訂走）'; }
+    else if (states && states.fresh.has(full)) { cls += ' new'; suffix = '（🆕 本輪新收錄/釋出）'; }
+    else if (g.date === today) { cls += ' today-chip'; }
+    chip.className = cls;
+    chip.textContent = compact ? t.start : (t.start + '~' + t.end);
+    chip.title = full + suffix;
+    times.appendChild(chip);
+  });
+  row.appendChild(times);
+  return row;
+}
+
+// 老師卡片上的日期級班表區塊（前 N 天 + 展開）
+function buildCardDatedBlock(t, maxDates) {
+  var groups = groupDatedByDate(t.datedSlots);
+  if (!groups.length) {
+    var el = document.createElement('div');
+    if (t.timeslots && t.timeslots.length) {
+      el.className = 'card-dated-none';
+      el.textContent = '尚無日期級班表（爬蟲 v2.25 收錄後出現）';
+    } else {
+      el.className = 'card-dated-none';
+      el.textContent = '視窗內尚未收錄到開課時段';
+    }
+    return el;
+  }
+
+  var states = slotStateSets(t);
+  var wrap = document.createElement('div');
+  wrap.className = 'card-dated';
+  var totalSlots = groups.reduce(function(acc, g) { return acc + g.times.length; }, 0);
+  var takenCount = (t.takenSlots || []).length;
+  var newCount = (t.newSlots || []).length;
+
+  var title = document.createElement('div');
+  title.className = 'card-dated-title';
+  title.textContent = '📅 開課班表 · ' + groups.length + ' 天 / ' + totalSlots + ' 筆'
+    + (takenCount ? ' · ' + takenCount + ' 已訂走' : '');
+  if (newCount) {
+    var nb = document.createElement('span');
+    nb.className = 'new-total-badge';
+    nb.textContent = '🆕 ' + newCount;
+    title.appendChild(nb);
+  }
+  wrap.appendChild(title);
+
+  var limit = maxDates || 4;
+  var listBox = document.createElement('div');
+  groups.slice(0, limit).forEach(function(g) { listBox.appendChild(buildDatedRow(g, true, states)); });
+  wrap.appendChild(listBox);
+
+  if (groups.length > limit) {
+    var more = document.createElement('div');
+    more.className = 'dated-more';
+    var expanded = false;
+    more.textContent = '▾ 還有 ' + (groups.length - limit) + ' 天，展開全部';
+    more.addEventListener('click', function(ev) {
+      ev.stopPropagation();
+      expanded = !expanded;
+      listBox.innerHTML = '';
+      (expanded ? groups : groups.slice(0, limit)).forEach(function(g) {
+        listBox.appendChild(buildDatedRow(g, true, states));
+      });
+      more.textContent = expanded ? '▴ 收合' : ('▾ 還有 ' + (groups.length - limit) + ' 天，展開全部');
+    });
+    wrap.appendChild(more);
+  }
+  return wrap;
 }
 
 function buildCard(t) {
@@ -973,7 +1216,12 @@ function buildCard(t) {
     body.appendChild(tagEl0);
   }
 
-  // 3. 時段整理表格（縮小版）
+  // 3. v1.10：日期級班表（最新爬到、尚未被選走的時段）
+  var datedBlock = buildCardDatedBlock(t, 4);
+  datedBlock.addEventListener('click', function(ev) { ev.stopPropagation(); });
+  body.appendChild(datedBlock);
+
+  // 4. 時段整理表格（星期彙總，縮小版）
   var schedWrap = document.createElement('div');
   schedWrap.className = 'card-sched-wrap';
   schedWrap.style.cssText = 'margin-top:6px;';
@@ -1192,7 +1440,39 @@ function openModal(t) {
   var fbs = DATA.feedback.filter(function(f) { return f.consultantName === teacher.name; });
   if (fbs.length) body.appendChild(buildFeedbackSection(fbs));
 
-  // 時段整理表格（最下方）
+  // v1.11：日期級班表完整版（聯集制：開課紀錄 + 訂走標記 + NEW）
+  var datedSec = document.createElement('div');
+  datedSec.className = 'modal-section modal-dated';
+  var dh = document.createElement('h3');
+  var dGroups = groupDatedByDate(teacher.datedSlots);
+  var dTotal = dGroups.reduce(function(acc, g) { return acc + g.times.length; }, 0);
+  var dTaken = (teacher.takenSlots || []).length;
+  var dNew = (teacher.newSlots || []).length;
+  dh.textContent = '📅 開課班表（未來 14 天・首見即錄' +
+    (dGroups.length ? '・' + dGroups.length + ' 天 / ' + dTotal + ' 筆' : '') +
+    (dTaken ? '・' + dTaken + ' 已訂走' : '') +
+    (dNew ? '・🆕' + dNew : '') + '）';
+  datedSec.appendChild(dh);
+  if (dGroups.length) {
+    var legend = document.createElement('div');
+    legend.className = 'dated-legend';
+    legend.innerHTML = '<span><span class="dated-chip new" style="pointer-events:none;">18:00</span> 本輪新收錄/釋出</span>' +
+      '<span><span class="dated-chip taken" style="pointer-events:none;">18:00</span> 已被訂走（保留紀錄）</span>' +
+      '<span><span class="dated-chip" style="pointer-events:none;">18:00</span> 開課中（依最後觀測）</span>';
+    datedSec.appendChild(legend);
+    var mStates = slotStateSets(teacher);
+    dGroups.forEach(function(g) { datedSec.appendChild(buildDatedRow(g, false, mStates)); });
+  } else {
+    var dEmpty = document.createElement('div');
+    dEmpty.style.cssText = 'font-size:13px;color:#a8a29e;font-style:italic;';
+    dEmpty.textContent = (teacher.timeslots && teacher.timeslots.length)
+      ? '尚無日期級班表資料（爬蟲 v2.25 收錄後出現）'
+      : '視窗內尚未收錄到開課時段';
+    datedSec.appendChild(dEmpty);
+  }
+  body.appendChild(datedSec);
+
+  // 時段整理表格（星期彙總）
   body.appendChild(buildScheduleTable(teacher));
 
   // 授課時段 src 備註（最下方之後）
